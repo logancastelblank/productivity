@@ -1,0 +1,2226 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#09090b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Productivity</title>
+    <!-- Inline SVG App Icon & Manifest via Data URIs (Zero external dependencies) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%234f46e5'/%3E%3Cpath d='M52 98l28 28 60-64' stroke='%2310b981' stroke-width='18' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%234f46e5'/%3E%3Cpath d='M52 98l28 28 60-64' stroke='%2310b981' stroke-width='18' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Productivity%22%2C%22short_name%22%3A%22Productivity%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2309090b%22%2C%22theme_color%22%3A%22%2309090b%22%2C%22start_url%22%3A%22.%22%7D">
+
+    <style>
+        /* ================= DESIGN TOKENS ================= */
+        :root {
+            --bg: #fafaf9;
+            --surface: #ffffff;
+            --surface-2: #f5f5f4;
+            --border: #e7e5e4;
+            --border-strong: #d6d3d1;
+            --text: #1c1917;
+            --text-secondary: #57534e;
+            --text-muted: #78716c;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: rgba(79, 70, 229, 0.12);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --warn: #f59e0b;
+            --warn-soft: rgba(245, 158, 11, 0.14);
+            --danger: #e11d48;
+            --danger-soft: rgba(225, 29, 72, 0.12);
+            --danger-border: rgba(225, 29, 72, 0.35);
+            --header-bg: rgba(250, 250, 249, 0.92);
+            --nav-bg: rgba(255, 255, 255, 0.96);
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+            --radius-sm: 11px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        html.dark {
+            --bg: #09090b;
+            --surface: #18181b;
+            --surface-2: #27272a;
+            --border: #27272a;
+            --border-strong: #3f3f46;
+            --text: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.16);
+            --warn: #fbbf24;
+            --warn-soft: rgba(251, 191, 36, 0.14);
+            --danger: #fb7185;
+            --danger-soft: rgba(251, 113, 133, 0.14);
+            --danger-border: rgba(251, 113, 133, 0.35);
+            --header-bg: rgba(9, 9, 11, 0.9);
+            --nav-bg: rgba(24, 24, 27, 0.96);
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ================= BASE RESET ================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.45;
+            min-height: 100vh;
+            overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
+        }
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            padding: 0;
+        }
+        svg {
+            display: block;
+            flex-shrink: 0;
+        }
+        .hidden { display: none !important; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .mono { font-family: var(--font-mono); }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .min-w-0 { min-width: 0; }
+        .flex-1 { flex: 1; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* ================= RUNTIME ERROR BANNER ================= */
+        #runtime-error-banner {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 120;
+            background: #9f1239;
+            color: #fff;
+            padding: 10px 14px;
+            font-size: 12px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            word-break: break-word;
+        }
+        #runtime-error-banner.visible { display: flex; }
+        #runtime-error-banner button {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ================= HEADER ================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 10px;
+        }
+        .header-inner {
+            max-width: 540px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+        }
+        .header-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+        .icon-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: background 0.15s, color 0.15s, transform 0.1s;
+        }
+        .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+        .icon-btn:active { transform: scale(0.94); }
+        .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+        .sync-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            border: 2px solid var(--bg);
+        }
+        .sync-dot.ok { background: var(--success); }
+        .sync-dot.syncing { background: var(--warn); }
+        .sync-dot.err { background: var(--danger); }
+
+        .date-trigger {
+            position: relative;
+            padding: 4px 6px;
+            border-radius: var(--radius-sm);
+            text-align: left;
+        }
+        .date-trigger:hover { background: var(--surface-2); }
+        .date-sub {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .date-main {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .streak-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 8px;
+            border-radius: 10px;
+            background: var(--warn-soft);
+            color: var(--warn);
+            font-size: 12px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+        .today-pill {
+            padding: 6px 8px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* ================= MAIN ================= */
+        .app-main {
+            max-width: 540px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 14px 12px calc(94px + env(safe-area-inset-bottom, 0px));
+        }
+        .view-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* ================= CARDS & BADGES ================= */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex-shrink: 0; }
+        .dot-success { background: var(--success); }
+        .dot-warn { background: var(--warn); }
+        .dot-danger { background: var(--danger); }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .badge-accent { background: var(--accent-soft); color: var(--accent); }
+        .badge-success { background: var(--success-soft); color: var(--success); }
+        .badge-warn { background: var(--warn-soft); color: var(--warn); }
+        .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+        /* ================= BUTTONS & INPUTS ================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.15s, transform 0.1s, opacity 0.15s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; border-radius: 9px; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-success { background: var(--success); color: #052e16; font-weight: 700; }
+        .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+        .btn-danger-solid { background: var(--danger); color: #fff; }
+        .btn-ghost { color: var(--text-secondary); padding: 4px 8px; height: auto; font-size: 12px; border-radius: 8px; }
+        .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+        .btn-full { width: 100%; }
+
+        .input, .select, .textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            font-size: 14px;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+        .textarea { min-height: 140px; resize: none; line-height: 1.55; }
+        .field-label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+
+        /* ================= TOGGLE SWITCH ================= */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            background: var(--border-strong);
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+        .toggle-switch.on { background: var(--accent); }
+        .toggle-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.15s;
+        }
+        .toggle-switch.on .toggle-knob { transform: translateX(20px); }
+
+        /* ================= LAYOUT HELPERS ================= */
+        .row { display: flex; align-items: center; gap: 8px; }
+        .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .divider { height: 1px; background: var(--border); margin: 2px 0; }
+        .empty-state {
+            text-align: center;
+            padding: 20px 14px;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* ================= MOOD ================= */
+        .mood-btn {
+            height: 52px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            opacity: 0.78;
+            transition: all 0.15s;
+        }
+        .mood-btn:hover { opacity: 1; }
+        .mood-btn.selected {
+            opacity: 1;
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+        .mood-emoji { font-size: 18px; line-height: 1; }
+        .mood-text { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
+
+        /* ================= TASKS ================= */
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+        .task-row.done { background: var(--success-soft); border-color: rgba(16, 185, 129, 0.3); }
+        .check-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: 2px solid var(--border-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: transparent;
+            transition: all 0.15s;
+        }
+        .check-btn.checked { background: var(--success); border-color: var(--success); color: #fff; }
+        .check-btn:disabled { opacity: 0.35; cursor: default; }
+        .task-input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; font-size: 14px; color: var(--text); }
+        .task-row.done .task-input { text-decoration: line-through; color: var(--text-muted); }
+
+        /* ================= CHIPS & SUBTABS ================= */
+        .chip-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+        .chip {
+            flex-shrink: 0;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: var(--surface-2);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .chip.active { background: var(--accent); color: #fff; }
+        .subtab-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 5px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+        .subtab-btn { height: 36px; border-radius: 11px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+        .subtab-btn.active { background: var(--accent); color: #fff; }
+        .subtab-btn.active-success { background: var(--success); color: #052e16; }
+
+        /* ================= SETS & TIMERS ================= */
+        .set-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+        .set-row.done { background: var(--success-soft); border-color: rgba(16, 185, 129, 0.3); }
+        .set-num { width: 38px; font-size: 11px; font-weight: 700; font-family: var(--font-mono); color: var(--text-muted); flex-shrink: 0; }
+        .set-input {
+            width: 64px;
+            height: 34px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            color: var(--text);
+            outline: none;
+        }
+        .set-input-sm { width: 52px; }
+        .timer-bar {
+            position: sticky;
+            top: 58px;
+            z-index: 25;
+            background: #064e3b;
+            color: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .timer-bar.rest-mode {
+            background: #312e81;
+            border-color: #818cf8;
+        }
+        .timer-progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+        .timer-progress-fill { height: 100%; background: #34d399; transition: width 0.25s linear; }
+        .timer-bar.rest-mode .timer-progress-fill { background: #a5b4fc; }
+
+        /* ================= WEEKDAYS & PROGRESS ================= */
+        .day-pill {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 8px 2px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text-secondary); font-size: 11px; font-weight: 700; gap: 3px;
+        }
+        .day-pill.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .day-pill.selected-success { background: var(--success); border-color: var(--success); color: #052e16; }
+        .day-pill.today-ring { border-color: var(--accent); }
+        .form-day-pill {
+            height: 34px; border-radius: 9px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text-secondary); font-size: 11px; font-weight: 700;
+        }
+        .form-day-pill.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .form-day-pill.selected-success { background: var(--success); border-color: var(--success); color: #052e16; }
+        .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
+        .progress-fill.complete { background: var(--success); }
+
+        /* ================= SYNC WARNING & CONFLICT BOXES ================= */
+        .inline-warn {
+            background: var(--warn-soft);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warn);
+            border-radius: var(--radius-sm);
+            padding: 9px 11px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .inline-danger {
+            background: var(--danger-soft);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            border-radius: var(--radius-sm);
+            padding: 9px 11px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .inline-ok {
+            background: var(--success-soft);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--success);
+            border-radius: var(--radius-sm);
+            padding: 9px 11px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* ================= STATS & HISTORY ================= */
+        .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
+        .stat-val { font-size: 18px; font-weight: 700; font-family: var(--font-mono); color: var(--text); }
+        .stat-lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+        .history-card {
+            width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .history-card:hover { border-color: var(--accent); }
+
+        /* ================= BOTTOM NAV ================= */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            z-index: 30;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        }
+        .bottom-nav-inner {
+            max-width: 540px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+        }
+        .nav-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; padding: 6px 2px; border-radius: 12px;
+            color: var(--text-muted); font-size: 10px; font-weight: 600;
+        }
+        .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+        .nav-btn.active-mobility { color: var(--success); background: var(--success-soft); }
+
+        /* ================= MODAL & TOAST ================= */
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 60;
+            background: rgba(0, 0, 0, 0.72);
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); max-width: 380px; width: 100%;
+            padding: 18px; display: flex; flex-direction: column; gap: 12px;
+        }
+        .toast {
+            position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+            z-index: 70; background: var(--text); color: var(--bg);
+            padding: 9px 15px; border-radius: 12px; font-size: 12px; font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); pointer-events: none;
+            opacity: 0; transition: opacity 0.2s; max-width: 90vw; text-align: center;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- ================= RUNTIME ERROR BANNER ================= -->
+    <div id="runtime-error-banner" role="alert">
+        <span id="runtime-error-text">An unexpected error occurred.</span>
+        <button id="btn-dismiss-error" type="button">Dismiss</button>
+    </div>
+
+    <!-- ================= STICKY HEADER ================= -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-group">
+                <button id="btn-prev-day" type="button" class="icon-btn" aria-label="Previous day">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div style="position:relative;">
+                    <button id="btn-date-picker" type="button" class="date-trigger">
+                        <div class="date-sub">
+                            <span id="header-day-label">TODAY</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                        <div id="header-date-display" class="date-main">---</div>
+                    </button>
+                    <input type="date" id="native-date-input" class="sr-only" aria-label="Pick a date">
+                </div>
+                <button id="btn-next-day" type="button" class="icon-btn" aria-label="Next day">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+
+            <div class="header-group">
+                <button id="btn-jump-today" type="button" class="today-pill hidden">Today</button>
+                <div class="streak-pill" title="Active logging streak">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2 5.5-2 8.5 0 1.4 1.1 2.5 2.5 2.5S15 11.9 15 10.5c0-.8-.3-1.5-.8-2.1 2.3 1.4 3.8 3.9 3.8 6.6 0 3.9-3.1 7-7 7s-7-3.1-7-7c0-4.2 3.1-7.8 8-13z"/></svg>
+                    <span id="streak-count">0</span>
+                </div>
+                <button id="btn-theme-toggle" type="button" class="icon-btn" aria-label="Toggle theme">
+                    <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg id="icon-moon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <button id="btn-open-settings" type="button" class="icon-btn" aria-label="Settings and Drive Sync">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span id="header-sync-dot" class="sync-dot" title="Sync status"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="app-main">
+
+        <!-- ================= TAB 1: TODAY ================= -->
+        <section id="tab-daily" class="view-stack">
+            <!-- Summary Badges -->
+            <div class="grid-3">
+                <div class="stat-box"><div id="summary-tasks" class="stat-val" style="color:var(--accent);">0/3</div><div class="stat-lbl">Tasks Done</div></div>
+                <div class="stat-box"><div id="summary-fitness" class="stat-val">0</div><div class="stat-lbl">Lift Sets</div></div>
+                <div class="stat-box"><div id="summary-mobility" class="stat-val" style="color:var(--success);">0</div><div class="stat-lbl">Mobility Holds</div></div>
+            </div>
+
+            <!-- Daily Mood -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-label"><span class="dot dot-warn"></span>Daily Mood Check-In</h2>
+                    <span id="mood-label" class="badge">Tap to log</span>
+                </div>
+                <div id="mood-selector" class="grid-5">
+                    <button type="button" data-mood="1" class="mood-btn"><span class="mood-emoji">🪫</span><span class="mood-text">Drained</span></button>
+                    <button type="button" data-mood="2" class="mood-btn"><span class="mood-emoji">🌥️</span><span class="mood-text">Low</span></button>
+                    <button type="button" data-mood="3" class="mood-btn"><span class="mood-emoji">⚖️</span><span class="mood-text">Steady</span></button>
+                    <button type="button" data-mood="4" class="mood-btn"><span class="mood-emoji">⚡</span><span class="mood-text">Focused</span></button>
+                    <button type="button" data-mood="5" class="mood-btn"><span class="mood-emoji">🚀</span><span class="mood-text">Peak</span></button>
+                </div>
+            </div>
+
+            <!-- Daily Priorities & Tasks -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-label"><span class="dot"></span>Top 3 Priorities</h2>
+                    <span id="priority-counter" class="badge">0/3 Done</span>
+                </div>
+                <div id="priority-list" class="view-stack" style="gap:8px;"></div>
+                <div class="divider"></div>
+                <div class="card-header">
+                    <span class="section-label" style="font-size:10px;">Secondary Tasks</span>
+                    <span id="secondary-counter" class="mono" style="font-size:11px;color:var(--text-muted);"></span>
+                </div>
+                <div id="secondary-list" class="view-stack" style="gap:8px;"></div>
+                <form id="form-add-secondary" class="row">
+                    <input id="input-secondary-task" type="text" class="input flex-1" placeholder="Add a task...">
+                    <button type="submit" class="btn btn-primary">+ Add</button>
+                </form>
+            </div>
+
+            <!-- Quick Launch Cards -->
+            <div class="grid-2">
+                <div class="card" style="gap:10px;">
+                    <div class="card-header">
+                        <h2 class="section-label"><span class="dot"></span>Fitness</h2>
+                        <span id="daily-fitness-badge" class="badge">0/0</span>
+                    </div>
+                    <div id="daily-fitness-title" class="truncate" style="font-weight:700;font-size:13px;">Strength Split</div>
+                    <button id="btn-daily-open-fitness" type="button" class="btn btn-sm btn-primary btn-full">Log Workout</button>
+                </div>
+                <div class="card" style="gap:10px;">
+                    <div class="card-header">
+                        <h2 class="section-label"><span class="dot dot-success"></span>Mobility</h2>
+                        <span id="daily-mobility-badge" class="badge">0/0</span>
+                    </div>
+                    <div id="daily-mobility-title" class="truncate" style="font-weight:700;font-size:13px;">Mobility Flow</div>
+                    <button id="btn-daily-open-mobility" type="button" class="btn btn-sm btn-success btn-full">Start Mobility</button>
+                </div>
+            </div>
+
+            <!-- Daily Journal -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-label"><span class="dot dot-success"></span>Daily Journal</h2>
+                    <span id="save-status" class="mono" style="font-size:11px;color:var(--text-muted);">Saved locally</span>
+                </div>
+                <div id="prompt-chips" class="chip-row no-scrollbar">
+                    <button type="button" data-prompt="### 🏆 Daily Win\n- " class="chip">+ Win</button>
+                    <button type="button" data-prompt="### 🙏 Gratitude\n- " class="chip">+ Gratitude</button>
+                    <button type="button" data-prompt="### 🧠 Brain Dump\n" class="chip">+ Brain Dump</button>
+                    <button type="button" data-prompt="### 🎯 Tomorrow\n- " class="chip">+ Tomorrow</button>
+                </div>
+                <textarea id="journal-textarea" class="textarea" placeholder="Write your daily reflection..."></textarea>
+                <div class="row-between">
+                    <span id="word-count" class="mono" style="font-size:11px;color:var(--text-muted);">0 words</span>
+                    <button id="btn-copy-day" type="button" class="btn-ghost" style="color:var(--accent);font-weight:700;">Copy Entry</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: FITNESS ================= -->
+        <section id="tab-fitness" class="view-stack hidden">
+            <div class="subtab-bar">
+                <button id="btn-fit-sub-logger" type="button" class="subtab-btn active">Daily Log</button>
+                <button id="btn-fit-sub-routine" type="button" class="subtab-btn">Weekly Split</button>
+                <button id="btn-fit-sub-library" type="button" class="subtab-btn">Library (<span id="fit-library-count">0</span>)</button>
+            </div>
+
+            <!-- Optional Rest Countdown Timer -->
+            <div id="rest-timer-bar" class="timer-bar rest-mode hidden">
+                <div class="row-between">
+                    <div class="min-w-0">
+                        <div class="truncate" style="font-size:12px;font-weight:700;">Rest Timer</div>
+                        <div id="rest-timer-remaining" class="mono" style="font-size:20px;font-weight:700;color:#c7d2fe;">01:30</div>
+                    </div>
+                    <div class="row">
+                        <button id="btn-rest-toggle" type="button" class="btn btn-sm btn-primary">Pause</button>
+                        <button id="btn-rest-stop" type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;">Stop</button>
+                    </div>
+                </div>
+                <div class="timer-progress-track"><div id="rest-timer-fill" class="timer-progress-fill" style="width:100%;"></div></div>
+            </div>
+
+            <div id="fit-view-logger" class="view-stack">
+                <div class="card">
+                    <div class="row-between">
+                        <div>
+                            <span id="fit-logger-weekday" class="badge badge-accent">Today</span>
+                            <h2 id="fit-logger-title" style="margin:6px 0 0;font-size:15px;">Scheduled Workout</h2>
+                        </div>
+                        <span id="fit-logger-progress" class="badge badge-success">0/0 Sets</span>
+                    </div>
+                    <div class="row">
+                        <button id="btn-load-fitness-routine" type="button" class="btn btn-primary flex-1">Load Split</button>
+                        <button id="btn-start-rest-60" type="button" class="btn btn-secondary">60s Rest</button>
+                        <button id="btn-start-rest-90" type="button" class="btn btn-secondary">90s Rest</button>
+                    </div>
+                </div>
+                <div id="fit-log-list" class="view-stack"></div>
+                <div class="card">
+                    <label for="select-fit-adhoc" class="section-label">Add Exercise to Session</label>
+                    <div class="row">
+                        <select id="select-fit-adhoc" class="select flex-1"></select>
+                        <button id="btn-fit-add-adhoc" type="button" class="btn btn-secondary">+ Add</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fit-view-routine" class="view-stack hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="section-label">Weekly Split (Sun–Sat)</span>
+                        <span id="fit-routine-day-badge" class="badge badge-accent">Sunday</span>
+                    </div>
+                    <div id="fit-weekday-grid" class="grid-7"></div>
+                </div>
+                <div class="card">
+                    <div>
+                        <label for="input-fit-routine-label" class="field-label">Day Focus Title</label>
+                        <input id="input-fit-routine-label" type="text" class="input" placeholder="e.g., Full Body Strength A">
+                    </div>
+                    <div id="fit-routine-list" class="view-stack" style="gap:8px;"></div>
+                    <div class="divider"></div>
+                    <div class="row">
+                        <select id="select-fit-add-routine" class="select flex-1"></select>
+                        <button id="btn-fit-add-routine" type="button" class="btn btn-primary">+ Schedule</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fit-view-library" class="view-stack hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="fit-form-title" class="section-label"><span class="dot"></span>Add Strength Exercise</h2>
+                        <button id="btn-fit-cancel-edit" type="button" class="btn-ghost hidden" style="color:var(--danger);">Cancel</button>
+                    </div>
+                    <form id="form-save-fit" class="view-stack" style="gap:10px;">
+                        <input type="hidden" id="input-fit-id" value="">
+                        <input id="input-fit-name" type="text" class="input" required placeholder="Exercise name (e.g., Barbell Squat)">
+                        <div class="grid-2">
+                            <input id="input-fit-category" type="text" class="input" placeholder="Muscle group">
+                            <input id="input-fit-sets" type="number" min="1" max="20" value="3" class="input mono" placeholder="Sets">
+                        </div>
+                        <div class="grid-3">
+                            <input id="input-fit-weight" type="number" min="0" step="2.5" value="95" class="input mono" placeholder="Weight">
+                            <select id="select-fit-unit" class="select mono"><option value="lbs">lbs</option><option value="kg">kg</option><option value="bw">BW</option></select>
+                            <input id="input-fit-reps" type="number" min="1" max="100" value="8" class="input mono" placeholder="Reps">
+                        </div>
+                        <input id="input-fit-notes" type="text" class="input" placeholder="Cues / notes (optional)">
+                        <div id="fit-form-days" class="grid-7">
+                            <button type="button" data-day="0" class="form-day-pill">Sun</button>
+                            <button type="button" data-day="1" class="form-day-pill">Mon</button>
+                            <button type="button" data-day="2" class="form-day-pill">Tue</button>
+                            <button type="button" data-day="3" class="form-day-pill">Wed</button>
+                            <button type="button" data-day="4" class="form-day-pill">Thu</button>
+                            <button type="button" data-day="5" class="form-day-pill">Fri</button>
+                            <button type="button" data-day="6" class="form-day-pill">Sat</button>
+                        </div>
+                        <button id="btn-fit-submit" type="submit" class="btn btn-primary btn-full">+ Save Exercise</button>
+                    </form>
+                </div>
+                <div id="fit-library-list" class="view-stack"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: MOBILITY ================= -->
+        <section id="tab-mobility" class="view-stack hidden">
+            <div class="subtab-bar">
+                <button id="btn-mob-sub-logger" type="button" class="subtab-btn active-success">Daily Log</button>
+                <button id="btn-mob-sub-routine" type="button" class="subtab-btn">Weekly Routine</button>
+                <button id="btn-mob-sub-library" type="button" class="subtab-btn">Library (<span id="mob-library-count">0</span>)</button>
+            </div>
+
+            <!-- Hold Countdown Timer -->
+            <div id="mobility-timer-bar" class="timer-bar hidden">
+                <div class="row-between">
+                    <div class="min-w-0">
+                        <div id="timer-label" class="truncate" style="font-size:12px;font-weight:700;">Stretch Hold</div>
+                        <div id="timer-remaining" class="mono" style="font-size:20px;font-weight:700;color:#6ee7b7;">00:45</div>
+                    </div>
+                    <div class="row">
+                        <button id="btn-timer-toggle" type="button" class="btn btn-sm btn-success">Pause</button>
+                        <button id="btn-timer-stop" type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;">Stop</button>
+                    </div>
+                </div>
+                <div class="timer-progress-track"><div id="timer-progress-fill" class="timer-progress-fill" style="width:100%;"></div></div>
+            </div>
+
+            <div id="mob-view-logger" class="view-stack">
+                <div class="card">
+                    <div class="row-between">
+                        <div>
+                            <span id="mob-logger-weekday" class="badge badge-success">Today</span>
+                            <h2 id="mob-logger-title" style="margin:6px 0 0;font-size:15px;">Scheduled Mobility</h2>
+                        </div>
+                        <span id="mob-logger-progress" class="badge badge-success">0/0 Holds</span>
+                    </div>
+                    <div class="row">
+                        <button id="btn-load-mobility-routine" type="button" class="btn btn-success flex-1">Load Today's Mobility</button>
+                        <button id="btn-mob-edit-routine" type="button" class="btn btn-secondary">Edit Split</button>
+                    </div>
+                </div>
+                <div id="mob-log-list" class="view-stack"></div>
+                <div class="card">
+                    <label for="select-mob-adhoc" class="section-label">Add Stretch to Session</label>
+                    <div class="row">
+                        <select id="select-mob-adhoc" class="select flex-1"></select>
+                        <button id="btn-mob-add-adhoc" type="button" class="btn btn-secondary">+ Add</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mob-view-routine" class="view-stack hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="section-label">7-Day Mobility Split (Sun–Sat)</span>
+                        <span id="mob-routine-day-badge" class="badge badge-success">Sunday</span>
+                    </div>
+                    <div id="mob-weekday-grid" class="grid-7"></div>
+                </div>
+                <div class="card">
+                    <div>
+                        <label for="input-mob-routine-label" class="field-label">Day Focus Title</label>
+                        <input id="input-mob-routine-label" type="text" class="input" placeholder="e.g., Hips & Posterior Chain">
+                    </div>
+                    <div id="mob-routine-list" class="view-stack" style="gap:8px;"></div>
+                    <div class="divider"></div>
+                    <div class="row">
+                        <select id="select-mob-add-routine" class="select flex-1"></select>
+                        <button id="btn-mob-add-routine" type="button" class="btn btn-success">+ Schedule</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mob-view-library" class="view-stack hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="mob-form-title" class="section-label"><span class="dot dot-success"></span>Add Mobility Movement</h2>
+                        <button id="btn-mob-cancel-edit" type="button" class="btn-ghost hidden" style="color:var(--danger);">Cancel</button>
+                    </div>
+                    <form id="form-save-mob" class="view-stack" style="gap:10px;">
+                        <input type="hidden" id="input-mob-id" value="">
+                        <input id="input-mob-name" type="text" class="input" required placeholder="Stretch name (e.g., 90/90 Hip Switches)">
+                        <div class="grid-3">
+                            <input id="input-mob-category" type="text" class="input" placeholder="Area">
+                            <input id="input-mob-sets" type="number" min="1" max="20" value="2" class="input mono" placeholder="Sets">
+                            <input id="input-mob-hold" type="number" min="5" max="600" step="5" value="45" class="input mono" placeholder="Sec">
+                        </div>
+                        <input id="input-mob-notes" type="text" class="input" placeholder="Cues / notes (optional)">
+                        <div id="mob-form-days" class="grid-7">
+                            <button type="button" data-day="0" class="form-day-pill">Sun</button>
+                            <button type="button" data-day="1" class="form-day-pill">Mon</button>
+                            <button type="button" data-day="2" class="form-day-pill">Tue</button>
+                            <button type="button" data-day="3" class="form-day-pill">Wed</button>
+                            <button type="button" data-day="4" class="form-day-pill">Thu</button>
+                            <button type="button" data-day="5" class="form-day-pill">Fri</button>
+                            <button type="button" data-day="6" class="form-day-pill">Sat</button>
+                        </div>
+                        <button id="btn-mob-submit" type="submit" class="btn btn-success btn-full">+ Save Movement</button>
+                    </form>
+                </div>
+                <div id="mob-library-list" class="view-stack"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: GOALS ================= -->
+        <section id="tab-goals" class="view-stack hidden">
+            <div class="card">
+                <div class="row-between">
+                    <div>
+                        <span class="badge badge-accent">Resets Sunday</span>
+                        <h2 style="margin:6px 0 0;font-size:15px;">Weekly Goals</h2>
+                    </div>
+                    <span id="goals-hit-counter" class="badge badge-success">0/0 Hit</span>
+                </div>
+                <div id="goal-category-filters" class="chip-row no-scrollbar"></div>
+            </div>
+            <div id="goals-list" class="view-stack"></div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 id="goal-form-title" class="section-label"><span class="dot dot-success"></span>Add Weekly Goal</h3>
+                    <button id="btn-goal-cancel-edit" type="button" class="btn-ghost hidden" style="color:var(--danger);">Cancel</button>
+                </div>
+                <form id="form-save-goal" class="view-stack" style="gap:10px;">
+                    <input type="hidden" id="input-goal-id" value="">
+                    <input id="input-goal-title" type="text" class="input" required placeholder="Goal description">
+                    <div class="grid-3">
+                        <input id="input-goal-category" type="text" class="input" required placeholder="Category">
+                        <input id="input-goal-target" type="number" min="1" max="500" value="3" class="input mono">
+                        <input id="input-goal-unit" type="text" class="input" value="sessions" placeholder="Unit">
+                    </div>
+                    <button id="btn-goal-submit" type="submit" class="btn btn-primary btn-full">+ Save Goal</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: HISTORY ================= -->
+        <section id="tab-history" class="view-stack hidden">
+            <div class="card" style="gap:10px;">
+                <input id="history-search" type="search" class="input" placeholder="Search tasks, journal, fitness, mobility...">
+                <div class="row-between">
+                    <div id="history-filters" class="chip-row no-scrollbar">
+                        <button type="button" data-hfilter="all" class="chip active">All</button>
+                        <button type="button" data-hfilter="fitness" class="chip">Fitness</button>
+                        <button type="button" data-hfilter="mobility" class="chip">Mobility</button>
+                        <button type="button" data-hfilter="journal" class="chip">Journal</button>
+                    </div>
+                    <span id="history-count" class="mono" style="font-size:11px;color:var(--text-muted);">0 days</span>
+                </div>
+            </div>
+            <div id="history-list" class="view-stack"></div>
+        </section>
+
+        <!-- ================= SETTINGS & GOOGLE DRIVE SYNC ================= -->
+        <section id="tab-settings" class="view-stack hidden">
+            <!-- Theme -->
+            <div class="card">
+                <div class="row-between">
+                    <h2 class="section-label"><span class="dot"></span>Appearance</h2>
+                    <button id="btn-settings-theme" type="button" class="btn btn-sm btn-secondary">Toggle Light / Dark</button>
+                </div>
+            </div>
+
+            <!-- Google Drive Sync (Apps Script) -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="section-label"><span id="sync-card-dot" class="dot"></span>Google Drive Sync</h2>
+                    <span id="sync-status-badge" class="badge">Not configured</span>
+                </div>
+                <p style="margin:0;font-size:12px;color:var(--text-secondary);">
+                    Syncs your data to your private Apps Script Web App. Credentials are stored separately on this device (<span class="mono">focus_flow_sync_cfg_v1</span>) and are never included in exported backups or pushed to Drive.
+                </p>
+
+                <div>
+                    <label for="input-sync-url" class="field-label">Apps Script Web App URL (ends in /exec)</label>
+                    <input id="input-sync-url" type="url" class="input mono" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
+                    <div id="sync-url-warning" class="inline-warn hidden" style="margin-top:6px;"></div>
+                </div>
+
+                <div>
+                    <label for="input-sync-token" class="field-label">Secret Passphrase</label>
+                    <div class="row">
+                        <input id="input-sync-token" type="password" class="input mono flex-1" placeholder="Enter your SECRET_TOKEN" autocomplete="off">
+                        <button id="btn-toggle-token-vis" type="button" class="btn btn-secondary" style="width:66px;">Show</button>
+                    </div>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;">Auto-sync after changes</div>
+                        <div style="font-size:11px;color:var(--text-muted);">Saves to Drive ~2.5s after edits</div>
+                    </div>
+                    <button id="toggle-auto-sync" type="button" class="toggle-switch" aria-pressed="false" aria-label="Toggle auto-sync"><span class="toggle-knob"></span></button>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;">Check Drive on app open</div>
+                        <div style="font-size:11px;color:var(--text-muted);">Checks for newer Drive data on load</div>
+                    </div>
+                    <button id="toggle-pull-open" type="button" class="toggle-switch" aria-pressed="false" aria-label="Toggle pull on open"><span class="toggle-knob"></span></button>
+                </div>
+
+                <div id="sync-feedback" class="hidden"></div>
+
+                <!-- Conflict Prompt -->
+                <div id="sync-conflict-box" class="inline-warn hidden">
+                    <div style="font-weight:700;margin-bottom:4px;">Newer data found in Google Drive</div>
+                    <div id="sync-conflict-detail" style="margin-bottom:8px;"></div>
+                    <div class="grid-2">
+                        <button id="btn-conflict-use-drive" type="button" class="btn btn-sm btn-primary">Use Drive Data</button>
+                        <button id="btn-conflict-use-local" type="button" class="btn btn-sm btn-secondary">Overwrite Drive</button>
+                    </div>
+                </div>
+
+                <button id="btn-sync-save-now" type="button" class="btn btn-primary btn-full">Save &amp; Sync Now</button>
+                <div class="grid-3">
+                    <button id="btn-sync-test" type="button" class="btn btn-sm btn-secondary">Test</button>
+                    <button id="btn-sync-push" type="button" class="btn btn-sm btn-secondary">Push</button>
+                    <button id="btn-sync-pull" type="button" class="btn btn-sm btn-secondary">Pull</button>
+                </div>
+            </div>
+
+            <!-- Manual Backups -->
+            <div class="card">
+                <h2 class="section-label"><span class="dot dot-success"></span>Manual Backups</h2>
+                <div class="grid-2">
+                    <button id="btn-export-json" type="button" class="btn btn-secondary">Export Backup (.JSON)</button>
+                    <label for="input-import-json" class="btn btn-secondary" style="cursor:pointer;">Import Backup (.JSON)</label>
+                    <input type="file" id="input-import-json" accept=".json,application/json" class="sr-only">
+                </div>
+            </div>
+
+            <!-- Data Safety -->
+            <div class="card" style="border-color:var(--danger-border);">
+                <h2 class="section-label" style="color:var(--danger);">Data Safety &amp; Origin</h2>
+                <div class="mono" style="font-size:11px;color:var(--text-secondary);line-height:1.6;">
+                    <div>Origin: <span id="info-origin">---</span></div>
+                    <div>App Key: <span>focus_flow_app_v1</span></div>
+                    <div>Sync Key: <span>focus_flow_sync_cfg_v1</span></div>
+                    <div>Last Updated: <span id="info-updated-at">---</span></div>
+                </div>
+                <button id="btn-clear-all" type="button" class="btn btn-sm btn-danger btn-full">Reset Local Data</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= BOTTOM NAV ================= -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+        <div id="bottom-nav-grid" class="bottom-nav-inner">
+            <button type="button" data-tab="daily" class="nav-btn active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Today</span>
+            </button>
+            <button type="button" data-tab="fitness" class="nav-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M21 10v4"/><path d="M6 7v10"/><path d="M18 7v10"/><path d="M6 12h12"/></svg>
+                <span>Fitness</span>
+            </button>
+            <button type="button" data-tab="mobility" class="nav-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M4 17l4-4 4 2 4-4 4 4"/><path d="M12 7v8"/></svg>
+                <span>Mobility</span>
+            </button>
+            <button type="button" data-tab="goals" class="nav-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                <span>Goals</span>
+            </button>
+            <button type="button" data-tab="history" class="nav-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                <span>History</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MODAL & TOAST ================= -->
+    <div id="custom-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3 id="modal-title" style="margin:0;font-size:15px;">Confirm Action</h3>
+            <p id="modal-body" style="margin:0;font-size:13px;color:var(--text-secondary);"></p>
+            <div class="row" style="justify-content:flex-end;margin-top:4px;">
+                <button id="modal-cancel" type="button" class="btn btn-sm btn-secondary">Cancel</button>
+                <button id="modal-confirm" type="button" class="btn btn-sm btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="toast" aria-live="polite">Saved</div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------- Runtime Error Banner ---------- */
+            function showRuntimeError(msg, line) {
+                try {
+                    const banner = document.getElementById('runtime-error-banner');
+                    const text = document.getElementById('runtime-error-text');
+                    if (banner && text) {
+                        const lineInfo = line ? ` (line ${line})` : '';
+                        text.textContent = `Runtime error${lineInfo}: ${String(msg || 'Unknown error')}`;
+                        banner.classList.add('visible');
+                    }
+                } catch (e) {}
+            }
+            window.onerror = function (message, source, lineno) {
+                showRuntimeError(message, lineno);
+                return false;
+            };
+            window.addEventListener('unhandledrejection', function (ev) {
+                const reason = ev && ev.reason ? (ev.reason.message || ev.reason) : 'Unhandled promise rejection';
+                showRuntimeError(reason, null);
+            });
+
+            /* ---------- Safe DOM Helpers ---------- */
+            function $(id) { return document.getElementById(id); }
+            function on(el, evt, fn) { if (el) el.addEventListener(evt, fn); }
+            function esc(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            const APP_KEY = 'focus_flow_app_v1';
+            const SYNC_CFG_KEY = 'focus_flow_sync_cfg_v1';
+            const WEEKDAYS = [
+                { index: 0, short: 'Sun', full: 'Sunday' },
+                { index: 1, short: 'Mon', full: 'Monday' },
+                { index: 2, short: 'Tue', full: 'Tuesday' },
+                { index: 3, short: 'Wed', full: 'Wednesday' },
+                { index: 4, short: 'Thu', full: 'Thursday' },
+                { index: 5, short: 'Fri', full: 'Friday' },
+                { index: 6, short: 'Sat', full: 'Saturday' }
+            ];
+            const MOOD_META = {
+                1: { emoji: '🪫', label: 'Drained (1/5)' },
+                2: { emoji: '🌥️', label: 'Low (2/5)' },
+                3: { emoji: '⚖️', label: 'Steady (3/5)' },
+                4: { emoji: '⚡', label: 'Focused (4/5)' },
+                5: { emoji: '🚀', label: 'Peak (5/5)' }
+            };
+
+            const DateUtil = {
+                toKey(d) {
+                    const dt = d || new Date();
+                    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                },
+                parse(k) {
+                    const p = String(k || '').split('-').map(Number);
+                    return (p.length === 3 && !p.some(isNaN)) ? new Date(p[0], p[1] - 1, p[2]) : new Date();
+                },
+                shift(k, delta) {
+                    const dt = DateUtil.parse(k);
+                    dt.setDate(dt.getDate() + delta);
+                    return DateUtil.toKey(dt);
+                },
+                sundayOf(k) {
+                    const dt = DateUtil.parse(k);
+                    dt.setDate(dt.getDate() - dt.getDay());
+                    return DateUtil.toKey(dt);
+                }
+            };
+
+            /* ---------- Evidence-Based 7-Day Mobility Defaults ---------- */
+            function createDefaultStrengthExercises() {
+                return [
+                    { id: 'ex_squat', name: 'Barbell Back Squat', type: 'weightlifting', category: 'Lower Body', defaultSets: 3, defaultReps: 8, defaultWeight: 135, unit: 'lbs', defaultHoldSec: 0, notes: 'Brace core, control descent' },
+                    { id: 'ex_bench', name: 'Barbell Bench Press', type: 'weightlifting', category: 'Upper Push', defaultSets: 3, defaultReps: 8, defaultWeight: 115, unit: 'lbs', defaultHoldSec: 0, notes: 'Retract scapula, slight pause' },
+                    { id: 'ex_rdl', name: 'Romanian Deadlift', type: 'weightlifting', category: 'Lower Body', defaultSets: 3, defaultReps: 10, defaultWeight: 115, unit: 'lbs', defaultHoldSec: 0, notes: 'Hinge hips back, soft knees' },
+                    { id: 'ex_row', name: 'One-Arm Dumbbell Row', type: 'weightlifting', category: 'Upper Pull', defaultSets: 3, defaultReps: 10, defaultWeight: 45, unit: 'lbs', defaultHoldSec: 0, notes: 'Drive elbow toward hip' }
+                ];
+            }
+            function createDefaultMobilityExercises() {
+                return [
+                    { id: 'mob_9090', name: '90/90 Hip Switches + End-Range Holds', type: 'stretching', category: 'Hips & Posterior', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: '2×45s per side; light PNF press into floor' },
+                    { id: 'mob_couch', name: 'Couch Hip Flexor Stretch', type: 'stretching', category: 'Hips & Posterior', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: '2×45s per side; squeeze trailing glute' },
+                    { id: 'mob_ham_pnf', name: 'Seated/Supine Hamstring Stretch (PNF)', type: 'stretching', category: 'Hips & Posterior', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: '2×45s per side; 5s contract-relax' },
+                    { id: 'mob_frog', name: 'Frog / Deep Cossack Adductor Hold', type: 'stretching', category: 'Hips & Posterior', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: 'Rock hips back to steady inner-thigh tension' },
+                    { id: 'mob_thoracic', name: 'Bench Thoracic Extensions', type: 'stretching', category: 'Thoracic & Shoulders', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: 'Keep ribs tucked; exhale into upper-back extension' },
+                    { id: 'mob_hang', name: 'Dead Hang / Wall Pec & Lat Stretch', type: 'stretching', category: 'Thoracic & Shoulders', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: 'Relax shoulders upward to open overhead flexion' },
+                    { id: 'mob_ankle', name: 'Knee-to-Wall Ankle Dorsiflexion Hold', type: 'stretching', category: 'Ankles', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: '2×45s per side; keep heel flat on floor' },
+                    { id: 'mob_pike', name: 'Active Pike Compression / Seated Leg Lift-Offs', type: 'stretching', category: 'Active Mobility', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 30, notes: 'Active hip flexor & quad contraction at end range' },
+                    { id: 'mob_9090_rot', name: '90/90 Hip Rotation Hold', type: 'stretching', category: 'Hips & Posterior', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 45, notes: '2×45s per side; stay tall over front shin' },
+                    { id: 'mob_ham_60', name: 'Hamstring Stretch (Sunday Sweep)', type: 'stretching', category: 'Hips & Posterior', defaultSets: 2, defaultReps: 1, defaultWeight: 0, unit: 'lbs', defaultHoldSec: 60, notes: 'Relaxed breathing at moderate tension' }
+                ];
+            }
+            function createDefaultFitnessRoutine() {
+                return {
+                    0: { label: 'Rest Day', exerciseIds: [] },
+                    1: { label: 'Full Body Strength A', exerciseIds: ['ex_squat', 'ex_bench', 'ex_row'] },
+                    2: { label: 'Active Recovery', exerciseIds: [] },
+                    3: { label: 'Full Body Strength B', exerciseIds: ['ex_rdl', 'ex_bench', 'ex_row'] },
+                    4: { label: 'Rest Day', exerciseIds: [] },
+                    5: { label: 'Lower & Upper Hypertrophy', exerciseIds: ['ex_squat', 'ex_rdl', 'ex_row'] },
+                    6: { label: 'Weekend Rest', exerciseIds: [] }
+                };
+            }
+            function createDefaultMobilityRoutine() {
+                return {
+                    0: { label: 'Reset & Full-Body Sweep', exerciseIds: ['mob_couch', 'mob_9090_rot', 'mob_thoracic', 'mob_ham_60'] },
+                    1: { label: 'Hips & Posterior Chain', exerciseIds: ['mob_9090', 'mob_couch', 'mob_ham_pnf', 'mob_frog'] },
+                    2: { label: 'Thoracic, Shoulders & Ankles', exerciseIds: ['mob_thoracic', 'mob_hang', 'mob_ankle', 'mob_pike'] },
+                    3: { label: 'Hips & Posterior Chain', exerciseIds: ['mob_9090', 'mob_couch', 'mob_ham_pnf', 'mob_frog'] },
+                    4: { label: 'Thoracic, Shoulders & Ankles', exerciseIds: ['mob_thoracic', 'mob_hang', 'mob_ankle', 'mob_pike'] },
+                    5: { label: 'Hips & Posterior Chain', exerciseIds: ['mob_9090', 'mob_couch', 'mob_ham_pnf', 'mob_frog'] },
+                    6: { label: 'Thoracic, Shoulders & Ankles', exerciseIds: ['mob_thoracic', 'mob_hang', 'mob_ankle', 'mob_pike'] }
+                };
+            }
+            function createEmptyDay() {
+                return {
+                    priorities: [
+                        { id: 'p1', text: '', completed: false },
+                        { id: 'p2', text: '', completed: false },
+                        { id: 'p3', text: '', completed: false }
+                    ],
+                    secondary: [],
+                    workoutLog: [],
+                    journal: '',
+                    mood: null,
+                    updatedAt: null
+                };
+            }
+
+            function migrateState(raw) {
+                const s = (raw && typeof raw === 'object') ? raw : {};
+                s.settings = {
+                    theme: (s.settings && s.settings.theme === 'light') ? 'light' : 'dark',
+                    weekStartDay: 0
+                };
+                if (!s.days || typeof s.days !== 'object') s.days = {};
+                Object.keys(s.days).forEach(k => {
+                    const d = s.days[k];
+                    if (!d || typeof d !== 'object') { s.days[k] = createEmptyDay(); return; }
+                    if (!Array.isArray(d.priorities)) d.priorities = createEmptyDay().priorities;
+                    while (d.priorities.length < 3) d.priorities.push({ id: 'p' + (d.priorities.length + 1), text: '', completed: false });
+                    if (!Array.isArray(d.secondary)) d.secondary = [];
+                    if (!Array.isArray(d.workoutLog)) d.workoutLog = [];
+                    if (typeof d.journal !== 'string') d.journal = '';
+                });
+
+                if (!Array.isArray(s.exercises)) s.exercises = [];
+                if (s.exercises.length === 0) {
+                    s.exercises = createDefaultStrengthExercises().concat(createDefaultMobilityExercises());
+                } else {
+                    const hasAnyStretch = s.exercises.some(e => e && e.type === 'stretching');
+                    if (!hasAnyStretch && !s.mobilityRoutine) {
+                        s.exercises = s.exercises.concat(createDefaultMobilityExercises());
+                    }
+                }
+
+                if (!s.weeklyRoutine || typeof s.weeklyRoutine !== 'object') s.weeklyRoutine = createDefaultFitnessRoutine();
+                if (!s.mobilityRoutine || typeof s.mobilityRoutine !== 'object') {
+                    s.mobilityRoutine = createDefaultMobilityRoutine();
+                }
+                for (let d = 0; d < 7; d++) {
+                    if (!s.weeklyRoutine[d]) s.weeklyRoutine[d] = { label: '', exerciseIds: [] };
+                    if (!Array.isArray(s.weeklyRoutine[d].exerciseIds)) s.weeklyRoutine[d].exerciseIds = [];
+                    if (!s.mobilityRoutine[d]) s.mobilityRoutine[d] = { label: '', exerciseIds: [] };
+                    if (!Array.isArray(s.mobilityRoutine[d].exerciseIds)) s.mobilityRoutine[d].exerciseIds = [];
+                }
+                if (!Array.isArray(s.weeklyGoals)) {
+                    s.weeklyGoals = [
+                        { id: 'wg_strength', title: 'Complete 3 strength sessions', category: 'Fitness', target: 3, unit: 'workouts' },
+                        { id: 'wg_mobility', title: 'Complete 5 mobility routines', category: 'Mobility', target: 5, unit: 'sessions' }
+                    ];
+                }
+                if (!s.weeklyGoalLogs || typeof s.weeklyGoalLogs !== 'object') s.weeklyGoalLogs = {};
+                if (typeof s.updatedAt !== 'string' || !s.updatedAt) s.updatedAt = new Date().toISOString();
+                s.version = 3;
+                return s;
+            }
+
+            /* ---------- Separate Storage for App Data & Sync Config ---------- */
+            const Storage = {
+                loadApp() {
+                    try {
+                        const raw = window.localStorage.getItem(APP_KEY);
+                        if (raw) return migrateState(JSON.parse(raw));
+                    } catch (e) {}
+                    return migrateState({
+                        version: 3,
+                        settings: { theme: 'dark', weekStartDay: 0 },
+                        days: {},
+                        updatedAt: new Date().toISOString()
+                    });
+                },
+                saveApp(state) {
+                    try { window.localStorage.setItem(APP_KEY, JSON.stringify(state)); } catch (e) {}
+                },
+                clearApp() {
+                    try { window.localStorage.removeItem(APP_KEY); } catch (e) {}
+                },
+                loadSyncCfg() {
+                    const def = { url: '', token: '', autoSync: true, pullOnOpen: true };
+                    try {
+                        const raw = window.localStorage.getItem(SYNC_CFG_KEY);
+                        if (raw) return Object.assign(def, JSON.parse(raw));
+                    } catch (e) {}
+                    return def;
+                },
+                saveSyncCfg(cfg) {
+                    try { window.localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+                }
+            };
+
+            let appState = Storage.loadApp();
+            let syncCfg = Storage.loadSyncCfg();
+            let pendingRemoteData = null;
+            let autoSyncTimer = null;
+
+            const ui = {
+                dateKey: DateUtil.toKey(),
+                tab: 'daily',
+                fitSubtab: 'logger',
+                mobSubtab: 'logger',
+                fitWeekday: DateUtil.parse(DateUtil.toKey()).getDay(),
+                mobWeekday: DateUtil.parse(DateUtil.toKey()).getDay(),
+                goalCategory: 'all',
+                historyFilter: 'all'
+            };
+
+            const mobTimer = { interval: null, active: false, paused: false, totalSec: 45, remainingSec: 45, label: '', entryId: null, setIdx: null };
+            const restTimer = { interval: null, active: false, paused: false, totalSec: 90, remainingSec: 90 };
+
+            function ensureDay(key) {
+                if (!appState.days[key]) appState.days[key] = createEmptyDay();
+                const d = appState.days[key];
+                while (d.priorities.length < 3) d.priorities.push({ id: 'p' + (d.priorities.length + 1), text: '', completed: false });
+                if (!Array.isArray(d.secondary)) d.secondary = [];
+                if (!Array.isArray(d.workoutLog)) d.workoutLog = [];
+                return d;
+            }
+
+            function persist(touchDay = true, triggerAutoSync = true) {
+                const nowIso = new Date().toISOString();
+                appState.updatedAt = nowIso;
+                if (touchDay && appState.days[ui.dateKey]) appState.days[ui.dateKey].updatedAt = nowIso;
+                Storage.saveApp(appState);
+                Render.streak();
+                if ($('info-updated-at')) $('info-updated-at').textContent = nowIso.replace('T', ' ').slice(0, 19);
+                if (triggerAutoSync && syncCfg.autoSync && isSyncConfigured()) {
+                    clearTimeout(autoSyncTimer);
+                    setSyncStatus('syncing', 'Pending sync...');
+                    autoSyncTimer = setTimeout(() => { Sync.push(true); }, 2500);
+                }
+            }
+
+            /* ---------- Sync URL Validation & CORS-Safe Google Apps Script Client ---------- */
+            function isSyncConfigured() {
+                return Boolean(syncCfg.url && syncCfg.token && validateSyncUrl(syncCfg.url).ok);
+            }
+            function validateSyncUrl(raw) {
+                const clean = String(raw || '').trim();
+                if (!clean) return { ok: false, clean: '', warn: '' };
+                if (clean.includes('script.googleusercontent.com')) {
+                    return { ok: false, clean, warn: 'You pasted the redirected googleusercontent.com URL. Copy the original Web App URL from Deploy → Manage deployments (starts with https://script.google.com/macros/s/ and ends in /exec).' };
+                }
+                if (clean.includes('?')) {
+                    return { ok: false, clean, warn: 'Remove ?token=... from the URL box. Paste only the clean /exec URL here and put your passphrase in the separate field below.' };
+                }
+                if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(clean)) {
+                    return { ok: false, clean, warn: 'URL should start with https://script.google.com/macros/s/ and end with /exec.' };
+                }
+                return { ok: true, clean, warn: '' };
+            }
+
+            function setSyncStatus(state, label, detailHtml) {
+                const badge = $('sync-status-badge');
+                const hDot = $('header-sync-dot');
+                const cDot = $('sync-card-dot');
+                const fb = $('sync-feedback');
+                if (badge) {
+                    badge.textContent = label || 'Not configured';
+                    badge.className = 'badge ' + (state === 'ok' ? 'badge-success' : state === 'syncing' ? 'badge-warn' : state === 'err' ? 'badge-danger' : '');
+                }
+                if (hDot) hDot.className = 'sync-dot ' + (state === 'ok' ? 'ok' : state === 'syncing' ? 'syncing' : state === 'err' ? 'err' : '');
+                if (cDot) cDot.className = 'dot ' + (state === 'ok' ? 'dot-success' : state === 'syncing' ? 'dot-warn' : state === 'err' ? 'dot-danger' : '');
+                if (fb) {
+                    if (detailHtml) {
+                        fb.className = state === 'ok' ? 'inline-ok' : state === 'err' ? 'inline-danger' : 'inline-warn';
+                        fb.textContent = detailHtml;
+                        fb.classList.remove('hidden');
+                    } else {
+                        fb.classList.add('hidden');
+                    }
+                }
+            }
+
+            const Sync = {
+                async getRemote() {
+                    const v = validateSyncUrl(syncCfg.url);
+                    if (!v.ok) throw new Error(v.warn || 'Invalid Web App URL');
+                    if (!syncCfg.token) throw new Error('Secret passphrase is required');
+                    const url = `${v.clean}?token=${encodeURIComponent(syncCfg.token)}&_t=${Date.now()}`;
+                    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status} from Google Drive`);
+                    const json = await res.json();
+                    if (!json || json.ok === false) throw new Error((json && json.error) || 'Unauthorized or invalid response');
+                    return json.data || null;
+                },
+                async postRemote(dataObj) {
+                    const v = validateSyncUrl(syncCfg.url);
+                    if (!v.ok) throw new Error(v.warn || 'Invalid Web App URL');
+                    if (!syncCfg.token) throw new Error('Secret passphrase is required');
+                    // CRITICAL: Use text/plain;charset=utf-8 to avoid CORS preflight OPTIONS failure on Apps Script
+                    const res = await fetch(v.clean, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ token: syncCfg.token, data: dataObj })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status} saving to Drive`);
+                    const json = await res.json();
+                    if (!json || json.ok === false) throw new Error((json && json.error) || 'Save rejected by Apps Script');
+                    return json;
+                },
+                async test() {
+                    try {
+                        setSyncStatus('syncing', 'Testing...');
+                        const remote = await Sync.getRemote();
+                        const msg = remote ? `Connected! Drive file found (updated ${remote.updatedAt ? remote.updatedAt.slice(0, 16).replace('T', ' ') : 'unknown'}).` : 'Connected! No Drive backup file yet (first push will create it).';
+                        setSyncStatus('ok', 'Connected', msg);
+                        showToast('Connection successful');
+                    } catch (err) {
+                        setSyncStatus('err', 'Error', err.message || 'Offline or connection failed');
+                    }
+                },
+                async push(silent) {
+                    try {
+                        if (!silent) setSyncStatus('syncing', 'Pushing...');
+                        const res = await Sync.postRemote(appState);
+                        const hhmm = new Date(res.savedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        setSyncStatus('ok', `Saved ${hhmm}`, silent ? '' : `Saved to Google Drive at ${hhmm}`);
+                        if (!silent) showToast('Pushed to Google Drive');
+                    } catch (err) {
+                        setSyncStatus('err', 'Sync error', err.message || 'Offline — saved locally only');
+                    }
+                },
+                async pull(silent) {
+                    try {
+                        setSyncStatus('syncing', 'Pulling...');
+                        const remote = await Sync.getRemote();
+                        if (!remote) {
+                            setSyncStatus('ok', 'Drive empty', silent ? '' : 'No data in Drive yet.');
+                            return;
+                        }
+                        appState = migrateState(remote);
+                        Storage.saveApp(appState);
+                        Render.theme();
+                        Render.activeView();
+                        const hhmm = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        setSyncStatus('ok', `Pulled ${hhmm}`, silent ? '' : 'Loaded latest data from Google Drive.');
+                        if (!silent) showToast('Pulled from Google Drive');
+                    } catch (err) {
+                        setSyncStatus('err', 'Pull error', err.message || 'Offline or pull failed');
+                    }
+                },
+                async saveAndSync(isAutoCheckOnOpen) {
+                    try {
+                        setSyncStatus('syncing', 'Syncing...');
+                        const remote = await Sync.getRemote();
+                        if (!remote) {
+                            await Sync.push(false);
+                            return;
+                        }
+                        const rTime = Date.parse(remote.updatedAt || 0) || 0;
+                        const lTime = Date.parse(appState.updatedAt || 0) || 0;
+                        if (rTime > lTime) {
+                            pendingRemoteData = remote;
+                            const box = $('sync-conflict-box');
+                            const det = $('sync-conflict-detail');
+                            if (det) det.textContent = `Drive: ${new Date(rTime).toLocaleString()} · This device: ${lTime ? new Date(lTime).toLocaleString() : 'Older'}`;
+                            if (box) box.classList.remove('hidden');
+                            setSyncStatus('syncing', 'Conflict found', 'Choose whether to use Drive data or overwrite Drive with this device.');
+                            if (isAutoCheckOnOpen) showToast('Newer Drive data found — open Settings');
+                        } else if (lTime > rTime && !isAutoCheckOnOpen) {
+                            await Sync.push(false);
+                        } else {
+                            setSyncStatus('ok', 'Up to date', isAutoCheckOnOpen ? '' : 'This device matches Google Drive.');
+                        }
+                    } catch (err) {
+                        setSyncStatus('err', 'Offline / Error', isAutoCheckOnOpen ? '' : (err.message || 'Sync failed'));
+                    }
+                }
+            };
+
+            /* ---------- UI Helpers (Toast, Modal, Audio) ---------- */
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = $('toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+            }
+            function openModal({ title, body, confirmText = 'Confirm', danger = false, onConfirm }) {
+                const m = $('custom-modal');
+                if (!m) return;
+                $('modal-title').textContent = title;
+                $('modal-body').textContent = body;
+                const ok = $('modal-confirm');
+                ok.textContent = confirmText;
+                ok.className = 'btn btn-sm ' + (danger ? 'btn-danger-solid' : 'btn-primary');
+                m.classList.remove('hidden');
+                const close = () => m.classList.add('hidden');
+                $('modal-cancel').onclick = close;
+                ok.onclick = () => { close(); if (onConfirm) onConfirm(); };
+            }
+            function playChime() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        const ctx = new AudioCtx();
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(880, ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.16);
+                        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(); osc.stop(ctx.currentTime + 0.4);
+                    }
+                } catch (e) {}
+                try { if (navigator.vibrate) navigator.vibrate([100, 50, 100]); } catch (e) {}
+            }
+
+            /* ---------- Pre-fill & Timers ---------- */
+            function isStretch(ex) { return ex && ex.type === 'stretching'; }
+            function getPreFill(exId, refDateKey) {
+                const ex = appState.exercises.find(e => e.id === exId);
+                if (!ex) return { source: 'default', dateKey: null, sets: [] };
+                const priors = Object.keys(appState.days).filter(k => k < refDateKey && Array.isArray(appState.days[k]?.workoutLog)).sort((a, b) => b.localeCompare(a));
+                for (const dKey of priors) {
+                    const found = appState.days[dKey].workoutLog.find(w => w.exerciseId === exId && Array.isArray(w.sets) && w.sets.length > 0);
+                    if (found) {
+                        return {
+                            source: 'history', dateKey: dKey,
+                            sets: found.sets.map((s, i) => ({ setNumber: i + 1, weight: s.weight ?? ex.defaultWeight ?? 0, reps: s.reps ?? ex.defaultReps ?? 8, holdSec: s.holdSec ?? ex.defaultHoldSec ?? 45, completed: false }))
+                        };
+                    }
+                }
+                const count = Math.max(1, Number(ex.defaultSets) || 2);
+                const sets = [];
+                for (let i = 0; i < count; i++) sets.push({ setNumber: i + 1, weight: Number(ex.defaultWeight) || 0, reps: Number(ex.defaultReps) || 8, holdSec: Number(ex.defaultHoldSec) || 45, completed: false });
+                return { source: 'default', dateKey: null, sets };
+            }
+            function createLogEntry(exId, dateKey) {
+                const ex = appState.exercises.find(e => e.id === exId);
+                if (!ex) return null;
+                const pf = getPreFill(exId, dateKey);
+                return {
+                    id: 'wl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    exerciseId: ex.id, name: ex.name, type: ex.type || 'weightlifting',
+                    category: ex.category || '', unit: ex.unit || 'lbs',
+                    prefillSource: pf.source, prefillDateKey: pf.dateKey, sets: pf.sets
+                };
+            }
+            function loadScheduled(kind, dateKey) {
+                const day = ensureDay(dateKey);
+                const dow = DateUtil.parse(dateKey).getDay();
+                const map = kind === 'mobility' ? appState.mobilityRoutine : appState.weeklyRoutine;
+                const ids = (map[dow]?.exerciseIds || []).filter(id => {
+                    const ex = appState.exercises.find(e => e.id === id);
+                    return ex && (kind === 'mobility' ? isStretch(ex) : !isStretch(ex));
+                });
+                let added = 0;
+                ids.forEach(id => {
+                    if (!day.workoutLog.some(w => w.exerciseId === id)) {
+                        const entry = createLogEntry(id, dateKey);
+                        if (entry) { day.workoutLog.push(entry); added++; }
+                    }
+                });
+                if (added > 0) persist(true);
+                return added;
+            }
+            function isDayActive(d) {
+                if (!d) return false;
+                return (d.priorities || []).some(p => p.text.trim()) || (d.secondary || []).length > 0 || (d.workoutLog || []).length > 0 || (d.journal || '').trim().length > 0 || Boolean(d.mood);
+            }
+
+            function fmtMMSS(sec) {
+                return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            }
+            function updateMobTimerUI() {
+                const bar = $('mobility-timer-bar');
+                if (!bar) return;
+                bar.classList.toggle('hidden', !mobTimer.active);
+                if (!mobTimer.active) return;
+                $('timer-label').textContent = mobTimer.label;
+                $('timer-remaining').textContent = fmtMMSS(mobTimer.remainingSec);
+                $('btn-timer-toggle').textContent = mobTimer.paused ? 'Resume' : 'Pause';
+                $('timer-progress-fill').style.width = `${mobTimer.totalSec > 0 ? Math.max(0, (mobTimer.remainingSec / mobTimer.totalSec) * 100) : 0}%`;
+            }
+            function startHoldTimer(entryId, setIdx, sec, label) {
+                clearInterval(mobTimer.interval);
+                const s = Math.max(1, Number(sec) || 45);
+                Object.assign(mobTimer, { active: true, paused: false, totalSec: s, remainingSec: s, label, entryId, setIdx });
+                updateMobTimerUI();
+                mobTimer.interval = setInterval(() => {
+                    if (!mobTimer.active || mobTimer.paused) return;
+                    mobTimer.remainingSec--;
+                    if (mobTimer.remainingSec <= 0) {
+                        clearInterval(mobTimer.interval);
+                        mobTimer.active = false;
+                        const entry = ensureDay(ui.dateKey).workoutLog.find(w => w.id === mobTimer.entryId);
+                        if (entry && entry.sets[mobTimer.setIdx]) { entry.sets[mobTimer.setIdx].completed = true; persist(true); }
+                        updateMobTimerUI(); playChime(); Render.mobilityLogger(); showToast('Hold complete!');
+                    } else updateMobTimerUI();
+                }, 1000);
+            }
+            function updateRestTimerUI() {
+                const bar = $('rest-timer-bar');
+                if (!bar) return;
+                bar.classList.toggle('hidden', !restTimer.active);
+                if (!restTimer.active) return;
+                $('rest-timer-remaining').textContent = fmtMMSS(restTimer.remainingSec);
+                $('btn-rest-toggle').textContent = restTimer.paused ? 'Resume' : 'Pause';
+                $('rest-timer-fill').style.width = `${restTimer.totalSec > 0 ? Math.max(0, (restTimer.remainingSec / restTimer.totalSec) * 100) : 0}%`;
+            }
+            function startRestTimer(sec) {
+                clearInterval(restTimer.interval);
+                Object.assign(restTimer, { active: true, paused: false, totalSec: sec, remainingSec: sec });
+                updateRestTimerUI();
+                restTimer.interval = setInterval(() => {
+                    if (!restTimer.active || restTimer.paused) return;
+                    restTimer.remainingSec--;
+                    if (restTimer.remainingSec <= 0) {
+                        clearInterval(restTimer.interval); restTimer.active = false;
+                        updateRestTimerUI(); playChime(); showToast('Rest complete — next set!');
+                    } else updateRestTimerUI();
+                }, 1000);
+            }
+
+            /* ---------- Renderers ---------- */
+            const Render = {
+                theme() {
+                    const isDark = appState.settings.theme !== 'light';
+                    document.documentElement.classList.toggle('dark', isDark);
+                    if ($('icon-sun')) $('icon-sun').classList.toggle('hidden', !isDark);
+                    if ($('icon-moon')) $('icon-moon').classList.toggle('hidden', isDark);
+                },
+                streak() {
+                    let count = 0, k = isDayActive(appState.days[DateUtil.toKey()]) ? DateUtil.toKey() : DateUtil.shift(DateUtil.toKey(), -1);
+                    while (isDayActive(appState.days[k])) { count++; k = DateUtil.shift(k, -1); }
+                    if ($('streak-count')) $('streak-count').textContent = String(count);
+                },
+                headerDate() {
+                    const today = DateUtil.toKey();
+                    const dt = DateUtil.parse(ui.dateKey);
+                    const wd = dt.toLocaleDateString('en-US', { weekday: 'long' });
+                    if ($('header-day-label')) $('header-day-label').textContent = ui.dateKey === today ? `TODAY · ${wd}` : wd;
+                    if ($('header-date-display')) $('header-date-display').textContent = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    if ($('native-date-input')) $('native-date-input').value = ui.dateKey;
+                    if ($('btn-jump-today')) $('btn-jump-today').classList.toggle('hidden', ui.dateKey === today);
+                },
+                daily() {
+                    const day = ensureDay(ui.dateKey);
+                    Render.headerDate();
+                    Render.streak();
+                    $('mood-selector').querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', Number(b.dataset.mood) === day.mood));
+                    $('mood-label').textContent = (day.mood && MOOD_META[day.mood]) ? MOOD_META[day.mood].label : 'Tap to log';
+
+                    Render.tasks(day);
+                    const dow = DateUtil.parse(ui.dateKey).getDay();
+                    const fitLogs = day.workoutLog.filter(w => !isStretch(w));
+                    const mobLogs = day.workoutLog.filter(w => isStretch(w));
+                    const cnt = arr => arr.reduce((a, w) => { (w.sets || []).forEach(s => { a.t++; if (s.completed) a.d++; }); return a; }, { t: 0, d: 0 });
+                    const fs = cnt(fitLogs), ms = cnt(mobLogs);
+
+                    $('daily-fitness-title').textContent = appState.weeklyRoutine[dow]?.label || `${WEEKDAYS[dow].full} Strength`;
+                    $('daily-fitness-badge').textContent = fitLogs.length ? `${fs.d}/${fs.t}` : `${(appState.weeklyRoutine[dow]?.exerciseIds || []).length} Sched`;
+                    $('daily-mobility-title').textContent = appState.mobilityRoutine[dow]?.label || `${WEEKDAYS[dow].full} Mobility`;
+                    $('daily-mobility-badge').textContent = mobLogs.length ? `${ms.d}/${ms.t}` : `${(appState.mobilityRoutine[dow]?.exerciseIds || []).length} Sched`;
+
+                    const pFilled = day.priorities.filter(p => p.text.trim()).length;
+                    const pDone = day.priorities.filter(p => p.text.trim() && p.completed).length;
+                    const sDone = day.secondary.filter(s => s.completed).length;
+                    $('summary-tasks').textContent = `${pDone + sDone}/${(pFilled || 3) + day.secondary.length}`;
+                    $('summary-fitness').textContent = String(fs.d);
+                    $('summary-mobility').textContent = `${ms.d}/${ms.t || (appState.mobilityRoutine[dow]?.exerciseIds || []).length * 2}`;
+
+                    const ta = $('journal-textarea');
+                    if (ta && ta.value !== (day.journal || '')) ta.value = day.journal || '';
+                    Render.journalMeta(day.journal || '', day.updatedAt);
+                },
+                tasks(day) {
+                    $('priority-list').innerHTML = day.priorities.map((p, i) => {
+                        const has = p.text.trim().length > 0, done = has && p.completed;
+                        return `<div class="task-row ${done ? 'done' : ''}">
+                            <button type="button" data-pcheck="${i}" class="check-btn ${done ? 'checked' : ''}" ${!has ? 'disabled' : ''}>✓</button>
+                            <span class="mono" style="font-size:11px;font-weight:700;color:var(--accent);">#${i + 1}</span>
+                            <input type="text" data-pinput="${i}" class="task-input" value="${esc(p.text)}" placeholder="Priority #${i + 1}...">
+                            ${has ? `<button type="button" data-pclear="${i}" class="icon-btn" style="width:26px;height:26px;">✕</button>` : ''}
+                        </div>`;
+                    }).join('');
+                    $('secondary-list').innerHTML = day.secondary.map((s, i) => `
+                        <div class="task-row ${s.completed ? 'done' : ''}">
+                            <button type="button" data-scheck="${i}" class="check-btn ${s.completed ? 'checked' : ''}">✓</button>
+                            <input type="text" data-sinput="${i}" class="task-input" value="${esc(s.text)}">
+                            <button type="button" data-sdel="${i}" class="icon-btn" style="width:26px;height:26px;">✕</button>
+                        </div>`).join('');
+                    const pDone = day.priorities.filter(p => p.text.trim() && p.completed).length;
+                    const pTot = day.priorities.filter(p => p.text.trim()).length || 3;
+                    $('priority-counter').textContent = `${pDone}/${pTot} Done`;
+                    $('secondary-counter').textContent = day.secondary.length ? `${day.secondary.filter(s => s.completed).length}/${day.secondary.length} Done` : '';
+                },
+                journalMeta(txt, updatedAt) {
+                    const w = (txt || '').trim().split(/\s+/).filter(Boolean).length;
+                    if ($('word-count')) $('word-count').textContent = `${w} word${w === 1 ? '' : 's'}`;
+                    if ($('save-status')) $('save-status').textContent = updatedAt ? `Saved ${new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Saved locally';
+                },
+                fitness() {
+                    const ex = appState.exercises.filter(e => !isStretch(e));
+                    $('fit-library-count').textContent = String(ex.length);
+                    Render.fitnessLogger(); Render.fitnessRoutine(); Render.fitnessLibrary();
+                },
+                fitnessLogger() {
+                    const day = ensureDay(ui.dateKey), dow = DateUtil.parse(ui.dateKey).getDay();
+                    const logs = day.workoutLog.filter(w => !isStretch(w));
+                    $('fit-logger-weekday').textContent = WEEKDAYS[dow].full;
+                    $('fit-logger-title').textContent = appState.weeklyRoutine[dow]?.label || `${WEEKDAYS[dow].full} Strength`;
+                    let t = 0, d = 0; logs.forEach(w => (w.sets || []).forEach(s => { t++; if (s.completed) d++; }));
+                    $('fit-logger-progress').textContent = `${d}/${t} Sets`;
+                    $('select-fit-adhoc').innerHTML = appState.exercises.filter(e => !isStretch(e)).map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+                    const list = $('fit-log-list');
+                    if (!logs.length) { list.innerHTML = `<div class="empty-state">No sets logged yet. Tap <strong>Load Split</strong> above or add an exercise below.</div>`; return; }
+                    list.innerHTML = logs.map(w => {
+                        const unit = w.unit || 'lbs';
+                        const sets = (w.sets || []).map((s, i) => `<div class="set-row ${s.completed ? 'done' : ''}">
+                            <span class="set-num">Set ${i + 1}</span>
+                            <input type="number" min="0" step="2.5" data-winput="${esc(w.id)}" data-sidx="${i}" data-field="weight" class="set-input" value="${s.weight ?? 0}">
+                            <span class="mono" style="font-size:11px;color:var(--text-muted);">${esc(unit)}</span>
+                            <input type="number" min="1" step="1" data-winput="${esc(w.id)}" data-sidx="${i}" data-field="reps" class="set-input set-input-sm" value="${s.reps ?? 8}">
+                            <span class="mono" style="font-size:11px;color:var(--text-muted);">r</span>
+                            <div class="flex-1"></div>
+                            <button type="button" data-wcheck="${esc(w.id)}" data-sidx="${i}" class="check-btn ${s.completed ? 'checked' : ''}">✓</button>
+                            <button type="button" data-wdelset="${esc(w.id)}" data-sidx="${i}" class="icon-btn" style="width:26px;height:26px;">✕</button>
+                        </div>`).join('');
+                        return `<div class="card"><div class="row-between"><div style="font-weight:700;">${esc(w.name)}</div><button type="button" data-wremove="${esc(w.id)}" class="btn-ghost" style="color:var(--danger);">Remove</button></div><div class="view-stack" style="gap:6px;">${sets}</div><button type="button" data-waddset="${esc(w.id)}" class="btn btn-sm btn-secondary">+ Add Set</button></div>`;
+                    }).join('');
+                },
+                fitnessRoutine() {
+                    const rDay = appState.weeklyRoutine[ui.fitWeekday] || { label: '', exerciseIds: [] };
+                    $('fit-routine-day-badge').textContent = WEEKDAYS[ui.fitWeekday].full;
+                    if (document.activeElement !== $('input-fit-routine-label')) $('input-fit-routine-label').value = rDay.label || '';
+                    $('fit-weekday-grid').innerHTML = WEEKDAYS.map(w => `<button type="button" data-fitday="${w.index}" class="day-pill ${w.index === ui.fitWeekday ? 'selected' : ''}"><span>${w.short}</span><span class="mono" style="font-size:10px;">${(appState.weeklyRoutine[w.index]?.exerciseIds || []).length}</span></button>`).join('');
+                    $('fit-routine-list').innerHTML = rDay.exerciseIds.length ? rDay.exerciseIds.map((id, i) => {
+                        const ex = appState.exercises.find(e => e.id === id); if (!ex) return '';
+                        return `<div class="task-row"><div class="flex-1 truncate" style="font-weight:600;">${esc(ex.name)}</div><button type="button" data-fitrdel="${i}" class="icon-btn" style="width:26px;height:26px;color:var(--danger);">✕</button></div>`;
+                    }).join('') : '<div class="empty-state">Rest day — no exercises scheduled.</div>';
+                    $('select-fit-add-routine').innerHTML = appState.exercises.filter(e => !isStretch(e)).map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+                },
+                fitnessLibrary() {
+                    const items = appState.exercises.filter(e => !isStretch(e));
+                    $('fit-library-list').innerHTML = items.map(ex => `<div class="card" style="gap:6px;"><div class="row-between"><strong>${esc(ex.name)}</strong><button type="button" data-fitdel="${esc(ex.id)}" class="btn-ghost" style="color:var(--danger);">Delete</button></div><div class="mono" style="font-size:12px;color:var(--text-muted);">${ex.defaultSets}×${ex.defaultReps} @ ${ex.unit === 'bw' ? 'BW' : ex.defaultWeight + ' ' + ex.unit}</div></div>`).join('');
+                },
+                mobility() {
+                    const ex = appState.exercises.filter(e => isStretch(e));
+                    $('mob-library-count').textContent = String(ex.length);
+                    Render.mobilityLogger(); Render.mobilityRoutine(); Render.mobilityLibrary();
+                },
+                mobilityLogger() {
+                    const day = ensureDay(ui.dateKey), dow = DateUtil.parse(ui.dateKey).getDay();
+                    const logs = day.workoutLog.filter(w => isStretch(w));
+                    $('mob-logger-weekday').textContent = WEEKDAYS[dow].full;
+                    $('mob-logger-title').textContent = appState.mobilityRoutine[dow]?.label || `${WEEKDAYS[dow].full} Mobility`;
+                    let t = 0, d = 0; logs.forEach(w => (w.sets || []).forEach(s => { t++; if (s.completed) d++; }));
+                    $('mob-logger-progress').textContent = `${d}/${t} Holds`;
+                    $('select-mob-adhoc').innerHTML = appState.exercises.filter(e => isStretch(e)).map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+                    const list = $('mob-log-list');
+                    if (!logs.length) { list.innerHTML = `<div class="empty-state">No mobility holds logged yet. Tap <strong>Load Today's Mobility</strong> above.</div>`; return; }
+                    list.innerHTML = logs.map(w => {
+                        const lib = appState.exercises.find(e => e.id === w.exerciseId);
+                        const sets = (w.sets || []).map((s, i) => `<div class="set-row ${s.completed ? 'done' : ''}">
+                            <span class="set-num">Set ${i + 1}</span>
+                            <input type="number" min="5" step="5" data-winput="${esc(w.id)}" data-sidx="${i}" data-field="holdSec" class="set-input" value="${Number(s.holdSec) || 45}">
+                            <span class="mono" style="font-size:11px;color:var(--text-muted);">s</span>
+                            <button type="button" data-mtimer="${esc(w.id)}" data-sidx="${i}" class="btn btn-sm btn-success" style="margin-left:auto;">Start ${Number(s.holdSec) || 45}s</button>
+                            <button type="button" data-wcheck="${esc(w.id)}" data-sidx="${i}" class="check-btn ${s.completed ? 'checked' : ''}">✓</button>
+                        </div>`).join('');
+                        return `<div class="card"><div class="row-between"><div class="min-w-0"><div style="font-weight:700;">${esc(w.name)}</div>${lib && lib.notes ? `<div style="font-size:11px;color:var(--text-muted);font-style:italic;">${esc(lib.notes)}</div>` : ''}</div><button type="button" data-wremove="${esc(w.id)}" class="btn-ghost" style="color:var(--danger);">Remove</button></div><div class="view-stack" style="gap:6px;">${sets}</div><button type="button" data-waddset="${esc(w.id)}" class="btn btn-sm btn-secondary">+ Add Hold</button></div>`;
+                    }).join('');
+                },
+                mobilityRoutine() {
+                    const rDay = appState.mobilityRoutine[ui.mobWeekday] || { label: '', exerciseIds: [] };
+                    $('mob-routine-day-badge').textContent = WEEKDAYS[ui.mobWeekday].full;
+                    if (document.activeElement !== $('input-mob-routine-label')) $('input-mob-routine-label').value = rDay.label || '';
+                    $('mob-weekday-grid').innerHTML = WEEKDAYS.map(w => `<button type="button" data-mobday="${w.index}" class="day-pill ${w.index === ui.mobWeekday ? 'selected-success' : ''}"><span>${w.short}</span><span class="mono" style="font-size:10px;">${(appState.mobilityRoutine[w.index]?.exerciseIds || []).length}</span></button>`).join('');
+                    $('mob-routine-list').innerHTML = rDay.exerciseIds.length ? rDay.exerciseIds.map((id, i) => {
+                        const ex = appState.exercises.find(e => e.id === id); if (!ex) return '';
+                        return `<div class="task-row"><div class="flex-1 truncate" style="font-weight:600;">${esc(ex.name)}</div><span class="mono" style="font-size:11px;color:var(--text-muted);">${ex.defaultSets}×${ex.defaultHoldSec || 45}s</span><button type="button" data-mobrdel="${i}" class="icon-btn" style="width:26px;height:26px;color:var(--danger);">✕</button></div>`;
+                    }).join('') : '<div class="empty-state">No stretches scheduled for this day.</div>';
+                    $('select-mob-add-routine').innerHTML = appState.exercises.filter(e => isStretch(e)).map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+                },
+                mobilityLibrary() {
+                    const items = appState.exercises.filter(e => isStretch(e));
+                    $('mob-library-list').innerHTML = items.map(ex => `<div class="card" style="gap:6px;"><div class="row-between"><strong>${esc(ex.name)}</strong><button type="button" data-mobdel="${esc(ex.id)}" class="btn-ghost" style="color:var(--danger);">Delete</button></div><div class="mono" style="font-size:12px;color:var(--text-muted);">${ex.defaultSets} sets × ${ex.defaultHoldSec || 45}s hold</div>${ex.notes ? `<div style="font-size:11px;color:var(--text-muted);font-style:italic;">${esc(ex.notes)}</div>` : ''}</div>`).join('');
+                },
+                goals() {
+                    const sunKey = DateUtil.sundayOf(ui.dateKey);
+                    if (!appState.weeklyGoalLogs[sunKey]) appState.weeklyGoalLogs[sunKey] = {};
+                    const log = appState.weeklyGoalLogs[sunKey], goals = appState.weeklyGoals || [];
+                    const cats = Array.from(new Set(goals.map(g => (g.category || 'General').trim())));
+                    $('goal-category-filters').innerHTML = `<button type="button" data-gfilter="all" class="chip ${ui.goalCategory === 'all' ? 'active' : ''}">All (${goals.length})</button>` +
+                        cats.map(c => `<button type="button" data-gfilter="${esc(c)}" class="chip ${ui.goalCategory === c ? 'active' : ''}">${esc(c)}</button>`).join('');
+                    const hit = goals.filter(g => (Number(log[g.id]) || 0) >= (Number(g.target) || 1)).length;
+                    $('goals-hit-counter').textContent = `${hit}/${goals.length} Hit`;
+                    const vis = ui.goalCategory === 'all' ? goals : goals.filter(g => (g.category || 'General').trim() === ui.goalCategory);
+                    $('goals-list').innerHTML = vis.length ? vis.map(g => {
+                        const t = Math.max(1, Number(g.target) || 1), c = Math.max(0, Number(log[g.id]) || 0), pct = Math.min(100, Math.round((c / t) * 100));
+                        return `<div class="card"><div class="row-between"><div><span class="badge badge-accent">${esc(g.category || 'General')}</span><div style="font-weight:700;margin-top:4px;">${esc(g.title)}</div></div><button type="button" data-gdel="${esc(g.id)}" class="btn-ghost" style="color:var(--danger);">✕</button></div><div class="progress-track"><div class="progress-fill ${c >= t ? 'complete' : ''}" style="width:${pct}%;"></div></div><div class="row-between"><span class="mono" style="font-size:12px;">${c} / ${t} ${esc(g.unit || '')}</span><div class="row"><button type="button" data-gstep="-1" data-gid="${esc(g.id)}" class="btn btn-sm btn-secondary">-1</button><button type="button" data-gstep="1" data-gid="${esc(g.id)}" class="btn btn-sm btn-primary">+1</button></div></div></div>`;
+                    }).join('') : '<div class="empty-state">No goals yet. Add one below.</div>';
+                },
+                history() {
+                    const q = ($('history-search')?.value || '').trim().toLowerCase();
+                    const keys = Object.keys(appState.days).filter(k => isDayActive(appState.days[k])).sort((a, b) => b.localeCompare(a));
+                    const filt = keys.filter(k => {
+                        const d = appState.days[k];
+                        if (ui.historyFilter === 'fitness' && !(d.workoutLog || []).some(w => !isStretch(w))) return false;
+                        if (ui.historyFilter === 'mobility' && !(d.workoutLog || []).some(w => isStretch(w))) return false;
+                        if (ui.historyFilter === 'journal' && !(d.journal && d.journal.trim())) return false;
+                        if (!q) return true;
+                        return k.includes(q) || (d.journal || '').toLowerCase().includes(q) || d.priorities.some(p => p.text.toLowerCase().includes(q));
+                    });
+                    $('history-count').textContent = `${filt.length} day${filt.length === 1 ? '' : 's'}`;
+                    $('history-list').innerHTML = filt.length ? filt.map(k => {
+                        const d = appState.days[k];
+                        const pDone = d.priorities.filter(p => p.text.trim() && p.completed).length + d.secondary.filter(s => s.completed).length;
+                        const pTot = d.priorities.filter(p => p.text.trim()).length + d.secondary.length;
+                        const fitS = (d.workoutLog || []).filter(w => !isStretch(w)).reduce((a, w) => a + (w.sets || []).filter(s => s.completed).length, 0);
+                        const mobS = (d.workoutLog || []).filter(w => isStretch(w)).reduce((a, w) => a + (w.sets || []).filter(s => s.completed).length, 0);
+                        const snip = (d.journal || '').replace(/#+\s*/g, '').trim();
+                        return `<button type="button" data-hopen="${esc(k)}" class="history-card"><div class="row-between" style="width:100%;"><strong>${esc(k)}</strong><div class="row" style="gap:4px;">${d.mood && MOOD_META[d.mood] ? `<span class="badge">${MOOD_META[d.mood].emoji}</span>` : ''}${pTot ? `<span class="badge">✓ ${pDone}/${pTot}</span>` : ''}${fitS ? `<span class="badge badge-accent">🏋️ ${fitS}</span>` : ''}${mobS ? `<span class="badge badge-success">🧘 ${mobS}</span>` : ''}</div></div>${snip ? `<div class="truncate" style="font-size:12px;color:var(--text-muted);width:100%;">${esc(snip)}</div>` : ''}</button>`;
+                    }).join('') : '<div class="empty-state">No matching history entries.</div>';
+                },
+                settings() {
+                    $('input-sync-url').value = syncCfg.url || '';
+                    $('input-sync-token').value = syncCfg.token || '';
+                    $('toggle-auto-sync').classList.toggle('on', Boolean(syncCfg.autoSync));
+                    $('toggle-pull-open').classList.toggle('on', Boolean(syncCfg.pullOnOpen));
+                    $('info-origin').textContent = window.location.origin || 'local file';
+                    $('info-updated-at').textContent = (appState.updatedAt || '').replace('T', ' ').slice(0, 19) || '---';
+                    const v = validateSyncUrl(syncCfg.url);
+                    const w = $('sync-url-warning');
+                    if (syncCfg.url && !v.ok) { w.textContent = v.warn; w.classList.remove('hidden'); } else w.classList.add('hidden');
+                },
+                activeView() {
+                    if (ui.tab === 'daily') Render.daily();
+                    else if (ui.tab === 'fitness') Render.fitness();
+                    else if (ui.tab === 'mobility') Render.mobility();
+                    else if (ui.tab === 'goals') Render.goals();
+                    else if (ui.tab === 'history') Render.history();
+                    else if (ui.tab === 'settings') Render.settings();
+                }
+            };
+
+            function switchTab(name) {
+                const valid = ['daily', 'fitness', 'mobility', 'goals', 'history', 'settings'];
+                if (!valid.includes(name)) name = 'daily';
+                ui.tab = name;
+                valid.forEach(t => { if ($('tab-' + t)) $('tab-' + t).classList.toggle('hidden', t !== name); });
+                $('bottom-nav-grid').querySelectorAll('.nav-btn').forEach(b => {
+                    b.classList.remove('active', 'active-mobility');
+                    if (b.dataset.tab === name) b.classList.add(name === 'mobility' ? 'active-mobility' : 'active');
+                });
+                $('btn-open-settings').classList.toggle('active', name === 'settings');
+                try { window.history.replaceState(null, '', '#' + name); } catch (e) {}
+                Render.activeView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            function switchFitSubtab(sub) {
+                ui.fitSubtab = sub;
+                ['logger', 'routine', 'library'].forEach(s => {
+                    $('fit-view-' + s).classList.toggle('hidden', s !== sub);
+                    $('btn-fit-sub-' + s).classList.toggle('active', s === sub);
+                });
+                Render.fitness();
+            }
+            function switchMobSubtab(sub) {
+                ui.mobSubtab = sub;
+                ['logger', 'routine', 'library'].forEach(s => {
+                    $('mob-view-' + s).classList.toggle('hidden', s !== sub);
+                    $('btn-mob-sub-' + s).classList.toggle('active-success', s === sub);
+                });
+                Render.mobility();
+            }
+
+            /* ---------- Event Bindings ---------- */
+            function bindEvents() {
+                on($('btn-dismiss-error'), 'click', () => $('runtime-error-banner').classList.remove('visible'));
+                on($('bottom-nav-grid'), 'click', e => { const b = e.target.closest('[data-tab]'); if (b) switchTab(b.dataset.tab); });
+                on($('btn-open-settings'), 'click', () => switchTab(ui.tab === 'settings' ? 'daily' : 'settings'));
+                on($('btn-prev-day'), 'click', () => { ui.dateKey = DateUtil.shift(ui.dateKey, -1); Render.activeView(); Render.headerDate(); });
+                on($('btn-next-day'), 'click', () => { ui.dateKey = DateUtil.shift(ui.dateKey, 1); Render.activeView(); Render.headerDate(); });
+                on($('btn-jump-today'), 'click', () => { ui.dateKey = DateUtil.toKey(); Render.activeView(); Render.headerDate(); });
+                on($('btn-date-picker'), 'click', () => { const i = $('native-date-input'); try { if (i.showPicker) i.showPicker(); else { i.focus(); i.click(); } } catch (e) { i.focus(); i.click(); } });
+                on($('native-date-input'), 'change', e => { if (e.target.value) { ui.dateKey = e.target.value; Render.activeView(); Render.headerDate(); } });
+                const toggleTheme = () => { appState.settings.theme = appState.settings.theme === 'light' ? 'dark' : 'light'; Render.theme(); persist(false); };
+                on($('btn-theme-toggle'), 'click', toggleTheme);
+                on($('btn-settings-theme'), 'click', toggleTheme);
+
+                // Daily
+                on($('mood-selector'), 'click', e => {
+                    const b = e.target.closest('[data-mood]'); if (!b) return;
+                    const d = ensureDay(ui.dateKey), v = Number(b.dataset.mood);
+                    d.mood = d.mood === v ? null : v; persist(true); Render.daily();
+                });
+                on($('priority-list'), 'input', e => {
+                    const inp = e.target.closest('[data-pinput]'); if (!inp) return;
+                    const d = ensureDay(ui.dateKey); d.priorities[Number(inp.dataset.pinput)].text = inp.value; persist(true);
+                });
+                on($('priority-list'), 'click', e => {
+                    const d = ensureDay(ui.dateKey);
+                    const c = e.target.closest('[data-pcheck]'); if (c) { const i = Number(c.dataset.pcheck); if (d.priorities[i].text.trim()) { d.priorities[i].completed = !d.priorities[i].completed; persist(true); Render.daily(); } return; }
+                    const x = e.target.closest('[data-pclear]'); if (x) { const i = Number(x.dataset.pclear); d.priorities[i].text = ''; d.priorities[i].completed = false; persist(true); Render.daily(); }
+                });
+                on($('secondary-list'), 'input', e => {
+                    const inp = e.target.closest('[data-sinput]'); if (!inp) return;
+                    const d = ensureDay(ui.dateKey); if (d.secondary[Number(inp.dataset.sinput)]) { d.secondary[Number(inp.dataset.sinput)].text = inp.value; persist(true); }
+                });
+                on($('secondary-list'), 'click', e => {
+                    const d = ensureDay(ui.dateKey);
+                    const c = e.target.closest('[data-scheck]'); if (c) { const i = Number(c.dataset.scheck); d.secondary[i].completed = !d.secondary[i].completed; persist(true); Render.daily(); return; }
+                    const del = e.target.closest('[data-sdel]'); if (del) { d.secondary.splice(Number(del.dataset.sdel), 1); persist(true); Render.daily(); }
+                });
+                on($('form-add-secondary'), 'submit', e => {
+                    e.preventDefault(); const inp = $('input-secondary-task'), txt = inp.value.trim(); if (!txt) return;
+                    ensureDay(ui.dateKey).secondary.push({ id: 's_' + Date.now(), text: txt, completed: false }); inp.value = ''; persist(true); Render.daily();
+                });
+                on($('btn-daily-open-fitness'), 'click', () => { if (!ensureDay(ui.dateKey).workoutLog.some(w => !isStretch(w))) loadScheduled('fitness', ui.dateKey); switchTab('fitness'); switchFitSubtab('logger'); });
+                on($('btn-daily-open-mobility'), 'click', () => { if (!ensureDay(ui.dateKey).workoutLog.some(w => isStretch(w))) loadScheduled('mobility', ui.dateKey); switchTab('mobility'); switchMobSubtab('logger'); });
+                let journalDebounce = null;
+                on($('journal-textarea'), 'input', e => {
+                    const d = ensureDay(ui.dateKey); d.journal = e.target.value;
+                    clearTimeout(journalDebounce);
+                    journalDebounce = setTimeout(() => { persist(true); Render.journalMeta(d.journal, d.updatedAt); }, 450);
+                });
+                on($('prompt-chips'), 'click', e => {
+                    const c = e.target.closest('[data-prompt]'); if (!c) return;
+                    const ta = $('journal-textarea'), d = ensureDay(ui.dateKey);
+                    ta.value = (ta.value.trim() ? ta.value + '\n\n' : '') + c.dataset.prompt.replace(/\\n/g, '\n');
+                    d.journal = ta.value; persist(true); Render.journalMeta(d.journal, d.updatedAt);
+                });
+                on($('btn-copy-day'), 'click', () => {
+                    const d = ensureDay(ui.dateKey), txt = `# ${ui.dateKey}\n${d.journal || ''}`;
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(txt).then(() => showToast('Copied!'), () => showToast('Copy failed'));
+                        } else showToast('Clipboard unavailable');
+                    } catch (e) { showToast('Clipboard unavailable'); }
+                });
+
+                // Shared workout/mobility log delegation
+                function bindLog(id, rerender) {
+                    const el = $(id);
+                    on(el, 'input', e => {
+                        const inp = e.target.closest('[data-winput]'); if (!inp) return;
+                        const w = ensureDay(ui.dateKey).workoutLog.find(x => x.id === inp.dataset.winput);
+                        if (w && w.sets[Number(inp.dataset.sidx)]) {
+                            w.sets[Number(inp.dataset.sidx)][inp.dataset.field] = Number(inp.value) || 0;
+                            persist(true);
+                            if (inp.dataset.field === 'holdSec') {
+                                const tb = inp.parentElement.querySelector('[data-mtimer]');
+                                if (tb) tb.textContent = `Start ${Number(inp.value) || 45}s`;
+                            }
+                        }
+                    });
+                    on(el, 'click', e => {
+                        const d = ensureDay(ui.dateKey);
+                        const chk = e.target.closest('[data-wcheck]'); if (chk) { const w = d.workoutLog.find(x => x.id === chk.dataset.wcheck); if (w) { w.sets[Number(chk.dataset.sidx)].completed = !w.sets[Number(chk.dataset.sidx)].completed; persist(true); rerender(); } return; }
+                        const tm = e.target.closest('[data-mtimer]'); if (tm) { const w = d.workoutLog.find(x => x.id === tm.dataset.mtimer); const i = Number(tm.dataset.sidx); if (w) startHoldTimer(w.id, i, w.sets[i].holdSec || 45, `${w.name} (Set ${i + 1})`); return; }
+                        const add = e.target.closest('[data-waddset]'); if (add) { const w = d.workoutLog.find(x => x.id === add.dataset.waddset); if (w) { const last = w.sets[w.sets.length - 1] || { weight: 95, reps: 8, holdSec: 45 }; w.sets.push({ setNumber: w.sets.length + 1, weight: last.weight, reps: last.reps, holdSec: last.holdSec, completed: false }); persist(true); rerender(); } return; }
+                        const ds = e.target.closest('[data-wdelset]'); if (ds) { const w = d.workoutLog.find(x => x.id === ds.dataset.wdelset); if (w) { w.sets.splice(Number(ds.dataset.sidx), 1); if (!w.sets.length) d.workoutLog = d.workoutLog.filter(x => x.id !== w.id); persist(true); rerender(); } return; }
+                        const rem = e.target.closest('[data-wremove]'); if (rem) { d.workoutLog = d.workoutLog.filter(x => x.id !== rem.dataset.wremove); persist(true); rerender(); }
+                    });
+                }
+                bindLog('fit-log-list', Render.fitnessLogger);
+                bindLog('mob-log-list', Render.mobilityLogger);
+
+                // Fitness controls
+                on($('btn-fit-sub-logger'), 'click', () => switchFitSubtab('logger'));
+                on($('btn-fit-sub-routine'), 'click', () => switchFitSubtab('routine'));
+                on($('btn-fit-sub-library'), 'click', () => switchFitSubtab('library'));
+                on($('btn-load-fitness-routine'), 'click', () => { const n = loadScheduled('fitness', ui.dateKey); Render.fitnessLogger(); showToast(n ? `Loaded ${n} exercises` : 'Already loaded or rest day'); });
+                on($('btn-start-rest-60'), 'click', () => startRestTimer(60));
+                on($('btn-start-rest-90'), 'click', () => startRestTimer(90));
+                on($('btn-rest-toggle'), 'click', () => { if (restTimer.active) { restTimer.paused = !restTimer.paused; updateRestTimerUI(); } });
+                on($('btn-rest-stop'), 'click', () => { clearInterval(restTimer.interval); restTimer.active = false; updateRestTimerUI(); });
+                on($('btn-fit-add-adhoc'), 'click', () => { const id = $('select-fit-adhoc').value; if (id) { const en = createLogEntry(id, ui.dateKey); if (en) { ensureDay(ui.dateKey).workoutLog.push(en); persist(true); Render.fitnessLogger(); } } });
+                on($('fit-weekday-grid'), 'click', e => { const b = e.target.closest('[data-fitday]'); if (b) { ui.fitWeekday = Number(b.dataset.fitday); Render.fitnessRoutine(); } });
+                on($('input-fit-routine-label'), 'input', e => { appState.weeklyRoutine[ui.fitWeekday].label = e.target.value; persist(false); });
+                on($('btn-fit-add-routine'), 'click', () => { const id = $('select-fit-add-routine').value; const arr = appState.weeklyRoutine[ui.fitWeekday].exerciseIds; if (id && !arr.includes(id)) { arr.push(id); persist(false); Render.fitnessRoutine(); } });
+                on($('fit-routine-list'), 'click', e => { const d = e.target.closest('[data-fitrdel]'); if (d) { appState.weeklyRoutine[ui.fitWeekday].exerciseIds.splice(Number(d.dataset.fitrdel), 1); persist(false); Render.fitnessRoutine(); } });
+                on($('fit-form-days'), 'click', e => { const p = e.target.closest('.form-day-pill'); if (p) p.classList.toggle('selected'); });
+                on($('form-save-fit'), 'submit', e => {
+                    e.preventDefault(); const name = $('input-fit-name').value.trim(); if (!name) return;
+                    const id = 'ex_' + Date.now();
+                    appState.exercises.push({ id, name, type: 'weightlifting', category: $('input-fit-category').value.trim() || 'Strength', defaultSets: Number($('input-fit-sets').value) || 3, defaultWeight: Number($('input-fit-weight').value) || 0, unit: $('select-fit-unit').value, defaultReps: Number($('input-fit-reps').value) || 8, defaultHoldSec: 0, notes: $('input-fit-notes').value.trim() });
+                    $('fit-form-days').querySelectorAll('.form-day-pill.selected').forEach(p => appState.weeklyRoutine[Number(p.dataset.day)].exerciseIds.push(id));
+                    e.target.reset(); $('fit-form-days').querySelectorAll('.form-day-pill').forEach(p => p.classList.remove('selected'));
+                    persist(false); Render.fitness(); showToast('Exercise saved');
+                });
+                on($('fit-library-list'), 'click', e => { const del = e.target.closest('[data-fitdel]'); if (del) { appState.exercises = appState.exercises.filter(x => x.id !== del.dataset.fitdel); persist(false); Render.fitness(); } });
+
+                // Mobility controls
+                on($('btn-mob-sub-logger'), 'click', () => switchMobSubtab('logger'));
+                on($('btn-mob-sub-routine'), 'click', () => switchMobSubtab('routine'));
+                on($('btn-mob-sub-library'), 'click', () => switchMobSubtab('library'));
+                on($('btn-timer-toggle'), 'click', () => { if (mobTimer.active) { mobTimer.paused = !mobTimer.paused; updateMobTimerUI(); } });
+                on($('btn-timer-stop'), 'click', () => { clearInterval(mobTimer.interval); mobTimer.active = false; updateMobTimerUI(); });
+                on($('btn-load-mobility-routine'), 'click', () => { const n = loadScheduled('mobility', ui.dateKey); Render.mobilityLogger(); showToast(n ? `Loaded ${n} stretches` : 'Already loaded'); });
+                on($('btn-mob-edit-routine'), 'click', () => { ui.mobWeekday = DateUtil.parse(ui.dateKey).getDay(); switchMobSubtab('routine'); });
+                on($('btn-mob-add-adhoc'), 'click', () => { const id = $('select-mob-adhoc').value; if (id) { const en = createLogEntry(id, ui.dateKey); if (en) { ensureDay(ui.dateKey).workoutLog.push(en); persist(true); Render.mobilityLogger(); } } });
+                on($('mob-weekday-grid'), 'click', e => { const b = e.target.closest('[data-mobday]'); if (b) { ui.mobWeekday = Number(b.dataset.mobday); Render.mobilityRoutine(); } });
+                on($('input-mob-routine-label'), 'input', e => { appState.mobilityRoutine[ui.mobWeekday].label = e.target.value; persist(false); });
+                on($('btn-mob-add-routine'), 'click', () => { const id = $('select-mob-add-routine').value; const arr = appState.mobilityRoutine[ui.mobWeekday].exerciseIds; if (id && !arr.includes(id)) { arr.push(id); persist(false); Render.mobilityRoutine(); } });
+                on($('mob-routine-list'), 'click', e => { const d = e.target.closest('[data-mobrdel]'); if (d) { appState.mobilityRoutine[ui.mobWeekday].exerciseIds.splice(Number(d.dataset.mobrdel), 1); persist(false); Render.mobilityRoutine(); } });
+                on($('mob-form-days'), 'click', e => { const p = e.target.closest('.form-day-pill'); if (p) p.classList.toggle('selected-success'); });
+                on($('form-save-mob'), 'submit', e => {
+                    e.preventDefault(); const name = $('input-mob-name').value.trim(); if (!name) return;
+                    const id = 'mob_' + Date.now();
+                    appState.exercises.push({ id, name, type: 'stretching', category: $('input-mob-category').value.trim() || 'Mobility', defaultSets: Number($('input-mob-sets').value) || 2, defaultWeight: 0, unit: 'lbs', defaultReps: 1, defaultHoldSec: Number($('input-mob-hold').value) || 45, notes: $('input-mob-notes').value.trim() });
+                    $('mob-form-days').querySelectorAll('.form-day-pill.selected-success').forEach(p => appState.mobilityRoutine[Number(p.dataset.day)].exerciseIds.push(id));
+                    e.target.reset(); $('mob-form-days').querySelectorAll('.form-day-pill').forEach(p => p.classList.remove('selected-success'));
+                    persist(false); Render.mobility(); showToast('Movement saved');
+                });
+                on($('mob-library-list'), 'click', e => { const del = e.target.closest('[data-mobdel]'); if (del) { appState.exercises = appState.exercises.filter(x => x.id !== del.dataset.mobdel); persist(false); Render.mobility(); } });
+
+                // Goals
+                on($('goal-category-filters'), 'click', e => { const b = e.target.closest('[data-gfilter]'); if (b) { ui.goalCategory = b.dataset.gfilter; Render.goals(); } });
+                on($('goals-list'), 'click', e => {
+                    const st = e.target.closest('[data-gstep]');
+                    if (st) {
+                        const sun = DateUtil.sundayOf(ui.dateKey);
+                        if (!appState.weeklyGoalLogs[sun]) appState.weeklyGoalLogs[sun] = {};
+                        const id = st.dataset.gid;
+                        appState.weeklyGoalLogs[sun][id] = Math.max(0, (Number(appState.weeklyGoalLogs[sun][id]) || 0) + Number(st.dataset.gstep));
+                        persist(false); Render.goals(); return;
+                    }
+                    const del = e.target.closest('[data-gdel]');
+                    if (del) { appState.weeklyGoals = appState.weeklyGoals.filter(g => g.id !== del.dataset.gdel); persist(false); Render.goals(); }
+                });
+                on($('form-save-goal'), 'submit', e => {
+                    e.preventDefault(); const title = $('input-goal-title').value.trim(); if (!title) return;
+                    appState.weeklyGoals.push({ id: 'wg_' + Date.now(), title, category: $('input-goal-category').value.trim() || 'General', target: Number($('input-goal-target').value) || 3, unit: $('input-goal-unit').value.trim() || 'times' });
+                    e.target.reset(); persist(false); Render.goals(); showToast('Goal saved');
+                });
+
+                // History
+                on($('history-search'), 'input', Render.history);
+                on($('history-filters'), 'click', e => { const c = e.target.closest('[data-hfilter]'); if (c) { ui.historyFilter = c.dataset.hfilter; $('history-filters').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c)); Render.history(); } });
+                on($('history-list'), 'click', e => { const card = e.target.closest('[data-hopen]'); if (card) { ui.dateKey = card.dataset.hopen; switchTab('daily'); } });
+
+                // Settings: Google Drive Sync
+                function readSyncInputs() {
+                    const rawUrl = $('input-sync-url').value.trim();
+                    const v = validateSyncUrl(rawUrl);
+                    const w = $('sync-url-warning');
+                    if (rawUrl && !v.ok) { w.textContent = v.warn; w.classList.remove('hidden'); } else w.classList.add('hidden');
+                    syncCfg.url = rawUrl;
+                    syncCfg.token = $('input-sync-token').value.trim();
+                    Storage.saveSyncCfg(syncCfg);
+                    return v.ok;
+                }
+                on($('input-sync-url'), 'input', () => {
+                    const v = validateSyncUrl($('input-sync-url').value);
+                    const w = $('sync-url-warning');
+                    if ($('input-sync-url').value.trim() && !v.ok) { w.textContent = v.warn; w.classList.remove('hidden'); } else w.classList.add('hidden');
+                });
+                on($('btn-toggle-token-vis'), 'click', () => {
+                    const i = $('input-sync-token');
+                    const show = i.type === 'password';
+                    i.type = show ? 'text' : 'password';
+                    $('btn-toggle-token-vis').textContent = show ? 'Hide' : 'Show';
+                });
+                on($('toggle-auto-sync'), 'click', () => {
+                    syncCfg.autoSync = !syncCfg.autoSync;
+                    $('toggle-auto-sync').classList.toggle('on', syncCfg.autoSync);
+                    Storage.saveSyncCfg(syncCfg);
+                });
+                on($('toggle-pull-open'), 'click', () => {
+                    syncCfg.pullOnOpen = !syncCfg.pullOnOpen;
+                    $('toggle-pull-open').classList.toggle('on', syncCfg.pullOnOpen);
+                    Storage.saveSyncCfg(syncCfg);
+                });
+                on($('btn-sync-save-now'), 'click', () => { if (readSyncInputs()) Sync.saveAndSync(false); });
+                on($('btn-sync-test'), 'click', () => { if (readSyncInputs()) Sync.test(); });
+                on($('btn-sync-push'), 'click', () => { if (readSyncInputs()) Sync.push(false); });
+                on($('btn-sync-pull'), 'click', () => { if (readSyncInputs()) Sync.pull(false); });
+                on($('btn-conflict-use-drive'), 'click', () => {
+                    if (!pendingRemoteData) return;
+                    appState = migrateState(pendingRemoteData);
+                    Storage.saveApp(appState);
+                    pendingRemoteData = null;
+                    $('sync-conflict-box').classList.add('hidden');
+                    Render.theme(); Render.activeView();
+                    setSyncStatus('ok', 'Drive data loaded', 'Replaced local data with newer Google Drive backup.');
+                    showToast('Using Drive data');
+                });
+                on($('btn-conflict-use-local'), 'click', () => {
+                    pendingRemoteData = null;
+                    $('sync-conflict-box').classList.add('hidden');
+                    Sync.push(false);
+                });
+
+                // Manual Backups (App Data Only — never exports syncCfg)
+                on($('btn-export-json'), 'click', () => {
+                    try {
+                        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url; a.download = `productivity-backup-${DateUtil.toKey()}.json`;
+                        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                        showToast('Backup downloaded');
+                    } catch (e) { showToast('Export failed'); }
+                });
+                on($('input-import-json'), 'change', e => {
+                    const file = e.target.files && e.target.files[0]; if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        try {
+                            const imp = JSON.parse(ev.target.result);
+                            if (!imp || typeof imp !== 'object' || !imp.days) { showToast('Invalid backup JSON'); return; }
+                            openModal({
+                                title: 'Import Backup?',
+                                body: 'This will merge and update your local tracker data from the selected JSON file.',
+                                confirmText: 'Import',
+                                onConfirm: () => {
+                                    appState = migrateState(imp);
+                                    persist(false); Render.theme(); Render.activeView();
+                                    showToast('Backup imported!');
+                                }
+                            });
+                        } catch (err) { showToast('Could not parse JSON'); }
+                    };
+                    reader.readAsText(file); e.target.value = '';
+                });
+                on($('btn-clear-all'), 'click', () => {
+                    openModal({
+                        title: 'Erase All Local Data?',
+                        body: 'This clears focus_flow_app_v1 on this device. Your Google Drive sync settings remain saved.',
+                        confirmText: 'Erase Local Data', danger: true,
+                        onConfirm: () => {
+                            Storage.clearApp();
+                            appState = migrateState({ version: 3, settings: { theme: appState.settings.theme, weekStartDay: 0 }, days: {} });
+                            persist(false, false); Render.activeView(); showToast('Local data reset');
+                        }
+                    });
+                });
+            }
+
+            /* ---------- Boot ---------- */
+            Render.theme();
+            bindEvents();
+            if (isSyncConfigured()) {
+                setSyncStatus('ok', 'Configured');
+                if (syncCfg.pullOnOpen) {
+                    setTimeout(() => Sync.saveAndSync(true), 400);
+                }
+            }
+            const h = (window.location.hash || '').replace('#', '').trim();
+            if (['daily', 'fitness', 'mobility', 'goals', 'history', 'settings'].includes(h)) switchTab(h);
+            else Render.activeView();
+        })();
+    </script>
+</body>
+</html>
+```
